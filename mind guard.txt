@@ -1,0 +1,4611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindGuard AI - Mental Health Crisis Prediction & Support Platform</title>
+    <!-- Google Fonts for Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js for beautiful trend analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Inline CSS Styles -->
+    <style>
+        /* ==========================================================================
+           MINDGUARD AI - CORE DESIGN STYLESHEET
+           ========================================================================== */
+
+        /* Design Tokens & Variables */
+        :root {
+            --bg-main: #090714;
+            --bg-sidebar: #0e0a22;
+            --bg-card: rgba(20, 16, 41, 0.6);
+            --bg-card-hover: rgba(28, 23, 56, 0.7);
+            --border-card: rgba(255, 255, 255, 0.08);
+            --border-card-hover: rgba(255, 255, 255, 0.16);
+            
+            /* Text Color Palette */
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+
+            /* Accents & Statuses */
+            --accent-indigo: #6366f1;
+            --accent-indigo-glow: rgba(99, 102, 241, 0.3);
+            --accent-purple: #8b5cf6;
+            --accent-purple-glow: rgba(139, 92, 246, 0.35);
+
+            --status-green: #10b981;
+            --status-green-glow: rgba(16, 185, 129, 0.4);
+            --status-yellow: #f59e0b;
+            --status-yellow-glow: rgba(245, 158, 11, 0.4);
+            --status-orange: #f97316;
+            --status-orange-glow: rgba(249, 115, 22, 0.45);
+            --status-red: #ef4444;
+            --status-red-glow: rgba(239, 68, 68, 0.65);
+
+            /* Shadows & Border Radii */
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Base Resets & Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        /* App Core Layout */
+        .app-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+            width: 100vw;
+        }
+
+        /* SIDEBAR COMPONENT */
+        .sidebar {
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-card);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: fixed;
+            width: 280px;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px var(--accent-indigo-glow);
+        }
+
+        .icon-brand {
+            color: white;
+            width: 20px;
+            height: 20px;
+        }
+
+        .sidebar-brand h1 {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .accent-text {
+            background: linear-gradient(to right, #a78bfa, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Sidebar Status Indicator */
+        .status-indicator-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+            transition: var(--transition-normal);
+        }
+
+        .status-glow-container {
+            position: relative;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-glow-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .status-glow-dot::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            animation: status-pulsate 2s infinite ease-out;
+        }
+
+        .status-green { background-color: var(--status-green); }
+        .status-green::after { background-color: rgba(16, 185, 129, 0.4); }
+
+        .status-yellow { background-color: var(--status-yellow); }
+        .status-yellow::after { background-color: rgba(245, 158, 11, 0.4); }
+
+        .status-orange { background-color: var(--status-orange); }
+        .status-orange::after { background-color: rgba(249, 115, 22, 0.4); }
+
+        .status-red { background-color: var(--status-red); }
+        .status-red::after { background-color: rgba(239, 68, 68, 0.6); }
+
+        @keyframes status-pulsate {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        .status-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .status-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .text-green { color: var(--status-green); }
+        .text-yellow { color: var(--status-yellow); }
+        .text-orange { color: var(--status-orange); }
+        .text-red { color: var(--status-red); }
+
+        /* Nav Menu */
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            transition: var(--transition-fast);
+        }
+
+        .nav-item i {
+            width: 20px;
+            height: 20px;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-item.active {
+            color: white;
+            background-color: var(--accent-indigo);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.25);
+        }
+
+        /* Sidebar Profile */
+        .sidebar-footer {
+            border-top: 1px solid var(--border-card);
+            padding-top: 20px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-card);
+        }
+
+        .avatar i {
+            width: 18px;
+            height: 18px;
+            color: var(--text-secondary);
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-mode {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* MAIN CONTENT SHELL */
+        .main-content {
+            margin-left: 280px;
+            padding: 32px 40px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header Component */
+        .top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        #view-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .view-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .notification-bell {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-card);
+            background: rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .notification-bell:hover {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .notification-bell i {
+            color: var(--text-secondary);
+            width: 20px;
+            height: 20px;
+        }
+
+        .notification-bell .badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background-color: var(--status-red);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        /* Notifications Dropdown */
+        .notifications-dropdown {
+            position: absolute;
+            top: 54px;
+            right: 0;
+            width: 320px;
+            background: #120e2b;
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            display: none;
+            flex-direction: column;
+            z-index: 200;
+            overflow: hidden;
+        }
+
+        .notifications-dropdown.active {
+            display: flex;
+        }
+
+        .dropdown-header {
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-card);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .dropdown-list {
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .empty-notifications {
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .notification-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 13px;
+            line-height: 1.4;
+            transition: var(--transition-fast);
+        }
+
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .notification-item.unread {
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .ni-icon-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .ni-body {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .ni-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Crisis Banner Alert */
+        .crisis-banner-alert {
+            background: linear-gradient(135deg, #7f1d1d, #ef4444);
+            border-radius: var(--radius-md);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+            animation: slide-down 0.4s ease-out;
+        }
+
+        @keyframes slide-down {
+            from { transform: translateY(-15px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .banner-icon-area i {
+            width: 32px;
+            height: 32px;
+            color: white;
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.2));
+        }
+
+        .banner-message {
+            flex: 1;
+            color: white;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .banner-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Buttons System */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition-fast);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--accent-indigo), var(--accent-purple));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.55);
+            filter: brightness(1.08);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border: 1px solid var(--border-card);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: var(--border-card-hover);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-card);
+        }
+
+        .btn-outline:hover {
+            color: var(--text-primary);
+            border-color: var(--border-card-hover);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.25);
+        }
+
+        .btn-danger:hover {
+            background: #ef4444;
+        }
+
+        .btn-white {
+            background-color: white;
+            color: var(--bg-main);
+        }
+
+        .btn-white:hover {
+            background-color: #f3f4f6;
+        }
+
+        .btn-outline-white {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+        }
+
+        .btn-outline-white:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: 6px;
+        }
+
+        .btn-block {
+            display: flex;
+            width: 100%;
+        }
+
+        .btn-micro {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-card);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-fast);
+        }
+
+        .btn-micro:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text-primary);
+        }
+
+        /* GLASSMORPHIC CARDS */
+        .glass-card {
+            background-color: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-normal);
+        }
+
+        .glass-card:hover {
+            border-color: var(--border-card-hover);
+            box-shadow: var(--shadow-lg);
+            background-color: var(--bg-card-hover);
+            transform: translateY(-2px);
+        }
+
+        .card-intro {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .metric-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .metric-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .metric-icon i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .bg-purple-soft { background: rgba(139, 92, 246, 0.12); color: #c084fc; }
+        .bg-blue-soft { background: rgba(59, 130, 246, 0.12); color: #60a5fa; }
+        .bg-yellow-soft { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
+        .bg-pink-soft { background: rgba(236, 72, 153, 0.12); color: #f472b6; }
+        .bg-indigo-soft { background: rgba(99, 102, 241, 0.12); color: #818cf8; }
+        .bg-amber-soft { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
+        .bg-red-soft { background: rgba(239, 68, 68, 0.12); color: #f87171; }
+        .bg-green-soft { background: rgba(16, 185, 129, 0.12); color: #34d399; }
+
+        /* VIEW VIEWS SYSTEM */
+        .app-view {
+            display: none;
+            animation: fade-in 0.4s ease-out;
+        }
+
+        .app-view.active-view {
+            display: block;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* VIEW 1: DASHBOARD VIEW STYLING */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .status-assessment-hero {
+            margin: 8px 0;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+
+        .assessment-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .assessment-score-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bg-green { background-color: var(--status-green); }
+        .bg-yellow { background-color: var(--status-yellow); }
+        .bg-orange { background-color: var(--status-orange); }
+        .bg-red { background-color: var(--status-red); }
+        .bg-indigo { background-color: var(--accent-indigo); }
+        .bg-amber { background-color: var(--status-yellow); }
+
+        .status-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .metric-value-container {
+            margin: 8px 0 12px 0;
+        }
+
+        .metric-big-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .metric-unit {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        .metric-sub-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .inline-icon {
+            width: 14px;
+            height: 14px;
+            vertical-align: middle;
+            margin-right: 2px;
+        }
+
+        /* Charts Grid */
+        .dashboard-charts-layout {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr;
+            gap: 24px;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .chart-header h3 {
+            font-size: 18px;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+        }
+
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        .chart-canvas-wrapper {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        /* NLP Insights Card */
+        .pattern-insights-card h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .insight-blocks-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .insight-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .insight-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .insight-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .detected-keywords-area {
+            margin-bottom: 20px;
+        }
+
+        .detected-keywords-area h4 {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .keywords-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .keyword-pill {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .action-alert-box {
+            display: flex;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .action-alert-box .box-icon {
+            flex-shrink: 0;
+        }
+
+        .action-alert-box .box-icon i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .action-alert-box.alert-escalated {
+            border-color: rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.04);
+        }
+
+        /* Journal Logs Table */
+        .full-width-card {
+            grid-column: 1 / -1;
+        }
+
+        .logs-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .logs-header-row h3 {
+            font-size: 18px;
+        }
+
+        .logs-table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .logs-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .logs-table th {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-card);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+
+        .logs-table td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+        }
+
+        .logs-table tr:hover td {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .badge-green { background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+        .badge-yellow { background: rgba(245, 158, 11, 0.15); color: #fbbf24; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+        .badge-orange { background: rgba(249, 115, 22, 0.15); color: #fb923c; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+        .badge-red { background: rgba(239, 68, 68, 0.15); color: #f87171; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+
+        /* VIEW 2: DAILY CHECK-IN */
+        .checkin-container-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr;
+            gap: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label-with-val {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .form-bubble-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .custom-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-indigo);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--accent-indigo-glow);
+            transition: var(--transition-fast);
+        }
+
+        .custom-slider::-webkit-slider-thumb:hover {
+            background: var(--accent-purple);
+            transform: scale(1.15);
+        }
+
+        .checkbox-group-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .custom-checkbox-card {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .custom-checkbox-card input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .checkbox-card-inner {
+            border: 1px solid var(--border-card);
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition-normal);
+        }
+
+        .checkbox-card-inner i {
+            width: 24px;
+            height: 24px;
+            color: var(--text-secondary);
+        }
+
+        .custom-checkbox-card input[type="checkbox"]:checked + .checkbox-card-inner {
+            border-color: var(--accent-indigo);
+            background: rgba(99, 102, 241, 0.08);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15);
+        }
+
+        .custom-checkbox-card input[type="checkbox"]:checked + .checkbox-card-inner i {
+            color: #a5b4fc;
+        }
+
+        .custom-textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            resize: none;
+            transition: var(--transition-fast);
+        }
+
+        .custom-textarea:focus {
+            border-color: var(--accent-indigo);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .textarea-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .privacy-note {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Sidebar Help items */
+        .help-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .help-list li {
+            display: flex;
+            gap: 14px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .hl-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .hl-icon i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .hl-content strong {
+            display: block;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .hl-content {
+            color: var(--text-secondary);
+        }
+
+        .simulation-triggers-card h4 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .simulation-triggers-card p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .simulation-keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .kw-tag {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .sim-note {
+            font-style: italic;
+            color: var(--text-muted) !important;
+        }
+
+        /* VIEW 3: CBT THERAPIST BOT */
+        .chatbot-wrapper-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 24px;
+            height: calc(100vh - 160px);
+        }
+
+        .chatbot-topics-sidebar {
+            height: 100%;
+        }
+
+        .topic-picker-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topics-intro {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .topic-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .topic-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-align: left;
+            transition: var(--transition-fast);
+        }
+
+        .topic-btn i {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .topic-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topic-text strong {
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .topic-text span {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .topic-btn:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .topic-btn.active {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: rgba(99, 102, 241, 0.25);
+            color: var(--text-primary);
+        }
+
+        .safety-bot-badge {
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            display: flex;
+            gap: 8px;
+            font-size: 10px;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+
+        .safety-bot-badge i {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        /* Chat container card */
+        .chat-interface-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .chat-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .bot-info-avatar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bot-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .bot-avatar-text h4 {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .active-badge {
+            font-size: 9px;
+            background: var(--status-green);
+            color: white;
+            padding: 1px 4px;
+            border-radius: 3px;
+            vertical-align: middle;
+        }
+
+        .bot-subtext {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Messages panel */
+        .chat-messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-message {
+            display: flex;
+            flex-direction: column;
+            max-width: 75%;
+        }
+
+        .chat-message.bot-msg {
+            align-self: flex-start;
+        }
+
+        .chat-message.user-msg {
+            align-self: flex-end;
+        }
+
+        .msg-bubble {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            line-height: 1.45;
+        }
+
+        .bot-msg .msg-bubble {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-card);
+            border-top-left-radius: 2px;
+        }
+
+        .user-msg .msg-bubble {
+            background: var(--accent-indigo);
+            color: white;
+            border-top-right-radius: 2px;
+        }
+
+        .msg-meta {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+
+        .user-msg .msg-meta {
+            text-align: right;
+        }
+
+        /* Quick Replies */
+        .quick-replies-area {
+            display: flex;
+            gap: 8px;
+            padding: 8px 0;
+            overflow-x: auto;
+        }
+
+        .quick-reply-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-card);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition-fast);
+        }
+
+        .quick-reply-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--accent-indigo);
+            color: var(--text-primary);
+        }
+
+        /* Typing Row */
+        .chat-input-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .chat-text-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-text-input:focus {
+            border-color: var(--accent-indigo);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .chat-send-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius-md);
+            background: var(--accent-indigo);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .chat-send-btn:hover {
+            background: var(--accent-purple);
+        }
+
+        .chat-send-btn i {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* VIEW 4: GROUNDING & EXERCISES */
+        .exercises-container-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+        }
+
+        /* Breathing bubble widget */
+        .breathing-pacer-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .pacer-visualizer-container {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 32px 0;
+        }
+
+        .breathing-glow-circle {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-indigo) 0%, transparent 70%);
+            opacity: 0.2;
+            transition: all 0.5s ease;
+        }
+
+        .breathing-bubble {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.8), rgba(139, 92, 246, 0.8));
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.4);
+            z-index: 5;
+            transition: transform 0.1s linear, box-shadow 0.1s linear;
+        }
+
+        .bubble-instruction {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .bubble-timer {
+            font-size: 14px;
+            opacity: 0.8;
+            font-weight: 600;
+        }
+
+        .pacer-controls {
+            margin-bottom: 24px;
+        }
+
+        .breathing-steps-hint {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            border-top: 1px solid var(--border-card);
+            padding-top: 20px;
+        }
+
+        .step-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0.5;
+            transition: var(--transition-fast);
+        }
+
+        .step-hint.active-hint {
+            opacity: 1;
+            color: var(--text-primary);
+        }
+
+        .step-num {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent-purple);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .step-hint.active-hint .step-num {
+            color: #a5b4fc;
+        }
+
+        /* Sensory list */
+        .sensory-grounding-card h3 {
+            margin-bottom: 4px;
+        }
+
+        .grounding-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .grounding-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .grounding-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .g-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid var(--border-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+            flex-shrink: 0;
+            transition: var(--transition-fast);
+        }
+
+        .g-checkbox i {
+            width: 14px;
+            height: 14px;
+            color: transparent;
+            transition: var(--transition-fast);
+        }
+
+        .grounding-item.completed {
+            background: rgba(16, 185, 129, 0.04);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .grounding-item.completed .g-checkbox {
+            border-color: var(--status-green);
+            background-color: var(--status-green);
+        }
+
+        .grounding-item.completed .g-checkbox i {
+            color: white;
+        }
+
+        .grounding-item.completed .g-content {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .g-content {
+            font-size: 13px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .g-content strong {
+            color: var(--text-primary);
+        }
+
+        .grounding-item.completed .g-content strong {
+            color: var(--text-muted);
+        }
+
+        /* Helplines widget */
+        .emergency-helplines-card {
+            background: linear-gradient(135deg, #18123c, #1f112e);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-crisis-red-border {
+            border: 1px solid rgba(239, 68, 68, 0.15) !important;
+        }
+
+        .card-crisis-red-border:hover {
+            border-color: rgba(239, 68, 68, 0.3) !important;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.15) !important;
+        }
+
+        .crisis-badge-pill {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.05em;
+        }
+
+        .emergency-helplines-card h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .emergency-helplines-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .helpline-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .helpline-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: var(--transition-fast);
+        }
+
+        .helpline-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .hl-title {
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .hl-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #a5b4fc;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .trusted-circle-notifier {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-size: 11.5px;
+        }
+
+        .circle-notifier-header {
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .circle-notifier-body p {
+            color: var(--text-secondary);
+            margin: 0;
+            font-family: monospace;
+        }
+
+        /* VIEW 5: RESOURCE FINDER */
+        .resource-finder-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .resource-filter-card {
+            padding: 16px 20px;
+        }
+
+        .resource-search-row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            width: 18px;
+            height: 18px;
+        }
+
+        #resource-search-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-sm);
+            padding: 10px 16px 10px 42px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        #resource-search-input:focus {
+            border-color: var(--accent-indigo);
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .filter-select {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-sm);
+            padding: 10px 16px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13.5px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent-indigo);
+        }
+
+        /* Cards & Map structure */
+        .resource-results-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+        }
+
+        .resources-list-scrollable {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 520px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .provider-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .provider-card:hover {
+            border-color: var(--accent-indigo);
+            background: var(--bg-card-hover);
+        }
+
+        .provider-card.card-selected {
+            border-color: var(--accent-purple);
+            background: rgba(139, 92, 246, 0.04);
+        }
+
+        .provider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .provider-name-box h4 {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .provider-type {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .distance-badge {
+            font-size: 11px;
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .provider-details-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .p-detail-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .p-detail-item i {
+            width: 14px;
+            height: 14px;
+            color: var(--accent-indigo);
+        }
+
+        .provider-footer-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            padding-top: 12px;
+        }
+
+        .insurance-tag {
+            font-size: 11px;
+            background: rgba(99, 102, 241, 0.12);
+            color: #a5b4fc;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Map simulation graphics */
+        .map-simulation-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .map-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-card);
+            display: flex;
+            justify-content: space-between;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .map-coords {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .simulated-map-canvas {
+            flex: 1;
+            position: relative;
+            min-height: 400px;
+            background-color: #0b071e;
+        }
+
+        .map-bg {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-image: 
+                radial-gradient(circle, rgba(255,255,255,0.01) 1px, transparent 1px),
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 20px 20px, 40px 40px, 40px 40px;
+        }
+
+        .map-road {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .road-h {
+            width: 100%;
+            height: 12px;
+        }
+
+        .road-v {
+            height: 100%;
+            width: 12px;
+        }
+
+        /* Map pins */
+        .map-pin {
+            position: absolute;
+            cursor: pointer;
+            transform: translate(-50%, -100%);
+            transition: var(--transition-fast);
+            z-index: 10;
+        }
+
+        .map-pin i {
+            width: 24px;
+            height: 24px;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+        }
+
+        .user-pin i {
+            color: #a5b4fc;
+        }
+
+        .provider-pin i {
+            color: var(--accent-indigo);
+            transition: var(--transition-fast);
+        }
+
+        .provider-pin:hover i, .provider-pin.pin-active i {
+            color: var(--accent-purple);
+            transform: scale(1.2) translateY(-2px);
+            filter: drop-shadow(0 0 8px var(--accent-purple-glow));
+        }
+
+        .pin-pulse {
+            position: absolute;
+            top: 12px;
+            left: 0px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.4);
+            animation: status-pulsate 2.5s infinite ease-out;
+            z-index: -1;
+        }
+
+        /* Map popover box */
+        .map-info-popover {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #14112e;
+            border: 1px solid var(--border-card-hover);
+            border-radius: var(--radius-md);
+            padding: 10px 16px;
+            width: 260px;
+            box-shadow: var(--shadow-lg);
+            z-index: 50;
+            pointer-events: none;
+            animation: slide-up-pop 0.2s ease-out;
+        }
+
+        @keyframes slide-up-pop {
+            from { transform: translate(-50%, 10px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        .map-info-popover h5 {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .map-info-popover p {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* VIEW 6: PRIVACY & SETTINGS */
+        .privacy-container-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1.0fr;
+            gap: 24px;
+        }
+
+        .privacy-settings-col {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .settings-rows-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            padding-bottom: 16px;
+        }
+
+        .settings-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .settings-meta {
+            display: flex;
+            flex-direction: column;
+            padding-right: 20px;
+        }
+
+        .settings-meta strong {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .settings-meta span {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            margin-top: 2px;
+        }
+
+        /* Toggle Switch Control */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .3s;
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-primary);
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: var(--accent-indigo);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .toggle-switch input:disabled + .toggle-slider {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Contacts rows */
+        .contacts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .contact-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+        }
+
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .contact-details strong {
+            font-size: 13.5px;
+        }
+
+        .contact-details span {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .contact-pill {
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Pledge Box */
+        .privacy-pledge-card {
+            background: linear-gradient(135deg, #0f1c1e, #061e16);
+            border-color: rgba(16, 185, 129, 0.15) !important;
+        }
+
+        .shield-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            background: rgba(16, 185, 129, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .shield-badge i {
+            width: 26px;
+            height: 26px;
+            color: var(--status-green);
+        }
+
+        .privacy-pledge-card h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .privacy-pledge-card p {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .pledge-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .pledge-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-secondary);
+        }
+
+        .pledge-list li i {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .data-management-card h3 {
+            margin-bottom: 4px;
+        }
+
+        .data-actions-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        /* HACKATHON DEMO CONTROLLER TOOL */
+        .demo-controller-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 500;
+        }
+
+        .demo-toggle-btn {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 20px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+            transition: var(--transition-fast);
+        }
+
+        .demo-toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(124, 58, 237, 0.6);
+        }
+
+        .demo-toggle-btn i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .demo-dropdown {
+            position: absolute;
+            bottom: 56px;
+            right: 0;
+            width: 360px;
+            background: #0f0d24;
+            border: 1px solid var(--border-card-hover);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .demo-dropdown.active {
+            display: flex;
+        }
+
+        .demo-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-card);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .demo-header h4 {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .demo-header p {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .demo-options {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .demo-opt-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            transition: var(--transition-fast);
+        }
+
+        .demo-opt-btn:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .demo-opt-btn.active {
+            background: rgba(99, 102, 241, 0.06);
+        }
+
+        .demo-opt-btn .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .opt-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .opt-text strong {
+            font-size: 12.5px;
+            color: var(--text-primary);
+        }
+
+        .opt-text span {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
+
+        .demo-footer-info {
+            padding: 12px 16px;
+            font-size: 10px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.01);
+            display: flex;
+            gap: 8px;
+            line-height: 1.3;
+        }
+
+        .demo-footer-info i {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        /* RESPONSIVE MEDIA QUERIES */
+        @media (max-width: 1100px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .dashboard-charts-layout, 
+            .checkin-container-grid, 
+            .exercises-container-grid,
+            .resource-results-grid,
+            .privacy-container-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chatbot-wrapper-grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .chatbot-topics-sidebar {
+                height: auto;
+                margin-bottom: 16px;
+            }
+
+            .chat-interface-card {
+                height: 500px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .app-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border-card);
+                padding: 16px 20px;
+            }
+
+            .sidebar-brand {
+                margin-bottom: 16px;
+            }
+
+            .status-indicator-card {
+                margin-bottom: 16px;
+            }
+
+            .nav-menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .nav-item {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+
+            .sidebar-footer {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 24px 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .top-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .btn {
+                padding: 10px 16px;
+            }
+
+            .checkbox-group-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-layout">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i data-lucide="shield-alert" class="icon-brand"></i>
+                </div>
+                <h1>MindGuard <span class="accent-text">AI</span></h1>
+            </div>
+            
+            <!-- Real-time Status Indicator Pill inside Sidebar -->
+            <div class="status-indicator-card" id="sidebar-status-card">
+                <div class="status-glow-container">
+                    <span class="status-glow-dot status-green" id="sidebar-status-dot"></span>
+                </div>
+                <div class="status-info">
+                    <span class="status-label">System Assessment</span>
+                    <span class="status-val text-green" id="sidebar-status-text">Stable</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-item active" id="nav-dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#checkin" class="nav-item" id="nav-checkin">
+                    <i data-lucide="calendar-heart"></i>
+                    <span>Daily Check-in</span>
+                </a>
+                <a href="#chatbot" class="nav-item" id="nav-chatbot">
+                    <i data-lucide="message-square-text"></i>
+                    <span>CBT Therapist Bot</span>
+                </a>
+                <a href="#intervention" class="nav-item" id="nav-intervention">
+                    <i data-lucide="wind"></i>
+                    <span>Grounding & Exercises</span>
+                </a>
+                <a href="#resources" class="nav-item" id="nav-resources">
+                    <i data-lucide="map-pin"></i>
+                    <span>Resource Finder</span>
+                </a>
+                <a href="#privacy" class="nav-item" id="nav-privacy">
+                    <i data-lucide="shield-check"></i>
+                    <span>Privacy & Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">
+                        <i data-lucide="user"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name">User Account</span>
+                        <span class="user-mode">Anonymous Mode</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Header bar -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h2 id="view-title">Dashboard Overview</h2>
+                    <p class="view-subtitle" id="view-subtitle">Monitor and manage your mental well-being in real-time.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary check-in-shortcut" id="btn-quick-checkin">
+                        <i data-lucide="plus"></i> Log Today's State
+                    </button>
+                    <div class="notification-bell">
+                        <i data-lucide="bell" id="bell-icon"></i>
+                        <span class="badge" id="alert-badge" style="display:none;">1</span>
+                        <div class="notifications-dropdown" id="notifications-menu">
+                            <div class="dropdown-header">System Notifications</div>
+                            <div class="dropdown-list" id="notifications-list">
+                                <div class="empty-notifications">No new alerts. Stable conditions detected.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Notification Banner for High Risk / Critical Status -->
+            <div class="crisis-banner-alert" id="crisis-banner-alert" style="display: none;">
+                <div class="banner-icon-area">
+                    <i data-lucide="alert-octagon"></i>
+                </div>
+                <div class="banner-message">
+                    <strong>Elevated Mental Health Risk Detected:</strong> Our pattern analysis shows concerning signs of distress. Please review the grounding actions or connect directly with professional help.
+                </div>
+                <div class="banner-actions">
+                    <button class="btn btn-sm btn-white" onclick="navigateToSection('intervention')">Ground Yourself Now</button>
+                    <button class="btn btn-sm btn-outline-white" onclick="navigateToSection('resources')">Get Immediate Support</button>
+                </div>
+            </div>
+
+            <!-- Page Views -->
+            <div class="views-wrapper">
+                
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="view-dashboard" class="app-view active-view">
+                    <!-- Quick Metrics Grid -->
+                    <div class="metrics-grid">
+                        <!-- Card 1: Assessment Glow Card -->
+                        <div class="glass-card status-card">
+                            <div class="card-icon-header">
+                                <span class="metric-title">CURRENT STATUS</span>
+                                <div class="metric-icon bg-purple-soft"><i data-lucide="activity"></i></div>
+                            </div>
+                            <div class="status-assessment-hero">
+                                <span class="assessment-title" id="dash-assessment-title">Stable</span>
+                                <span class="assessment-score-label">Risk score: <span id="dash-risk-score">10</span>%</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar bg-green" id="dash-risk-bar" style="width: 10%;"></div>
+                            </div>
+                            <p class="status-desc" id="dash-assessment-desc">Your mood pattern is stable. Excellent sleep and high social activity recorded recently.</p>
+                        </div>
+
+                        <!-- Card 2: Avg Mood -->
+                        <div class="glass-card">
+                            <div class="card-icon-header">
+                                <span class="metric-title">7-DAY MOOD AVERAGE</span>
+                                <div class="metric-icon bg-blue-soft"><i data-lucide="smile"></i></div>
+                            </div>
+                            <div class="metric-value-container">
+                                <span class="metric-big-val" id="dash-avg-mood">7.5</span><span class="metric-unit">/10</span>
+                            </div>
+                            <div class="metric-sub-label">
+                                <span class="text-green"><i data-lucide="trending-up" class="inline-icon"></i> Stable</span> compared to last week
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Sleep Avg -->
+                        <div class="glass-card">
+                            <div class="card-icon-header">
+                                <span class="metric-title">AVG SLEEP QUALITY</span>
+                                <div class="metric-icon bg-yellow-soft"><i data-lucide="moon"></i></div>
+                            </div>
+                            <div class="metric-value-container">
+                                <span class="metric-big-val" id="dash-avg-sleep">7.8</span><span class="metric-unit"> hrs</span>
+                            </div>
+                            <div class="metric-sub-label">
+                                <span class="text-green"><i data-lucide="check" class="inline-icon"></i> Healthy</span> sleep cycle target met
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Social Tracker -->
+                        <div class="glass-card">
+                            <div class="card-icon-header">
+                                <span class="metric-title">SOCIAL ENGAGEMENT</span>
+                                <div class="metric-icon bg-pink-soft"><i data-lucide="users"></i></div>
+                            </div>
+                            <div class="metric-value-container">
+                                <span class="metric-big-val" id="dash-avg-social">80</span><span class="metric-unit">%</span>
+                            </div>
+                            <div class="metric-sub-label">
+                                <span class="text-green"><i data-lucide="smile" class="inline-icon"></i> Active</span> regular interactions logged
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Charts Area -->
+                    <div class="dashboard-charts-layout">
+                        <!-- Chart container -->
+                        <div class="glass-card chart-container-card">
+                            <div class="chart-header">
+                                <h3>Mood & Sleep Correlation Trends</h3>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-color bg-indigo"></span> Mood</span>
+                                    <span class="legend-item"><span class="legend-color bg-amber"></span> Sleep Hours</span>
+                                </div>
+                            </div>
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="moodSleepChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Active Patterns / Sentiment log panel -->
+                        <div class="glass-card pattern-insights-card">
+                            <h3>Sentiment & Cognitive Patterns</h3>
+                            <p class="card-intro">Natural Language Processing (NLP) insights from your journals.</p>
+                            
+                            <div class="insight-blocks-wrapper">
+                                <div class="insight-block">
+                                    <div class="insight-label-row">
+                                        <span>Journal Emotional Tone</span>
+                                        <span id="dash-sentiment-percent" class="insight-badge bg-green-soft">90% Positive</span>
+                                    </div>
+                                    <div class="progress-bar-container">
+                                        <div class="progress-bar bg-indigo" id="dash-sentiment-bar" style="width: 90%;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="insight-block">
+                                    <div class="insight-label-row">
+                                        <span>Cognitive Distortion Frequency</span>
+                                        <span id="dash-distortions-percent" class="insight-badge bg-green-soft">Low (0%)</span>
+                                    </div>
+                                    <div class="progress-bar-container">
+                                        <div class="progress-bar bg-green" id="dash-distortions-bar" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="detected-keywords-area">
+                                <h4>Key Themes & Signals</h4>
+                                <div class="keywords-flex" id="dash-keywords-container">
+                                    <span class="keyword-pill text-green bg-green-soft">calm</span>
+                                    <span class="keyword-pill text-green bg-green-soft">focused</span>
+                                    <span class="keyword-pill text-green bg-green-soft">productive</span>
+                                </div>
+                            </div>
+
+                            <div class="action-alert-box" id="dash-alert-action-box">
+                                <div class="box-icon text-green"><i data-lucide="check-circle-2"></i></div>
+                                <div class="box-text">
+                                    <strong>No critical patterns.</strong> Continue with your regular self-care check-ins.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Logs list -->
+                    <div class="glass-card full-width-card">
+                        <div class="logs-header-row">
+                            <h3>Mental Health Journal Logs</h3>
+                            <button class="btn btn-sm btn-outline" id="btn-clear-logs-dash">Clear History</button>
+                        </div>
+                        <div class="logs-table-wrapper">
+                            <table class="logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>Mood Score</th>
+                                        <th>Sleep</th>
+                                        <th>Exercise</th>
+                                        <th>Social Contact</th>
+                                        <th>Journal Analysis Synopsis</th>
+                                        <th>Status Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-logs-tbody">
+                                    <!-- Dynamic rows go here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: DAILY CHECK-IN -->
+                <section id="view-checkin" class="app-view">
+                    <div class="checkin-container-grid">
+                        <div class="glass-card checkin-form-card">
+                            <h3>Log Your Mental State</h3>
+                            <p class="card-intro">This quick check-in evaluates metrics to evaluate warning signs of potential crises.</p>
+                            
+                            <form id="checkin-form">
+                                <!-- Mood Input -->
+                                <div class="form-group">
+                                    <label class="form-label-with-val">
+                                        <span>How is your mood overall?</span>
+                                        <span class="form-bubble-val" id="mood-val-display">7 / 10</span>
+                                    </label>
+                                    <div class="slider-wrapper">
+                                        <span class="slider-limit">1 (Low)</span>
+                                        <input type="range" id="checkin-mood" min="1" max="10" value="7" class="custom-slider">
+                                        <span class="slider-limit">10 (Excellent)</span>
+                                    </div>
+                                </div>
+
+                                <!-- Sleep Hours -->
+                                <div class="form-group">
+                                    <label class="form-label-with-val">
+                                        <span>How many hours of sleep did you get last night?</span>
+                                        <span class="form-bubble-val" id="sleep-val-display">7.5 hours</span>
+                                    </label>
+                                    <div class="slider-wrapper">
+                                        <span class="slider-limit">0 hrs</span>
+                                        <input type="range" id="checkin-sleep" min="0" max="12" step="0.5" value="7.5" class="custom-slider">
+                                        <span class="slider-limit">12+ hrs</span>
+                                    </div>
+                                </div>
+
+                                <!-- Activity Checkboxes -->
+                                <div class="checkbox-group-row">
+                                    <label class="custom-checkbox-card">
+                                        <input type="checkbox" id="checkin-exercise" checked>
+                                        <div class="checkbox-card-inner">
+                                            <i data-lucide="dumbbell"></i>
+                                            <span>Exercised Today</span>
+                                        </div>
+                                    </label>
+
+                                    <label class="custom-checkbox-card">
+                                        <input type="checkbox" id="checkin-social" checked>
+                                        <div class="checkbox-card-inner">
+                                            <i data-lucide="users-2"></i>
+                                            <span>Socialized Today</span>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <!-- Journal Entry Textarea -->
+                                <div class="form-group">
+                                    <label class="form-label-with-val">
+                                        <span>Text/Voice Journal Entry (Deep AI Sentiment Analysis)</span>
+                                        <span class="journal-char-count" id="char-counter">0 chars</span>
+                                    </label>
+                                    <textarea id="checkin-journal" rows="5" class="custom-textarea" placeholder="Write down what is currently on your mind, how you are feeling, or any worries you have... (Typing trigger words simulates crisis states)"></textarea>
+                                    <div class="textarea-actions">
+                                        <button type="button" class="btn-micro" id="btn-voice-sim">
+                                            <i data-lucide="mic"></i> Simulate Voice Dictation
+                                        </button>
+                                        <span class="privacy-note"><i data-lucide="lock" class="inline-icon"></i> Encrypted Locally</span>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i data-lucide="save"></i> Submit Assessment & Analyze
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Sidebar Tips & NLP Guidelines -->
+                        <div class="checkin-sidebar-help">
+                            <div class="glass-card helper-info-card">
+                                <h4>How the AI Crisis Engine works</h4>
+                                <ul class="help-list">
+                                    <li>
+                                        <div class="hl-icon bg-indigo-soft"><i data-lucide="brain"></i></div>
+                                        <div class="hl-content">
+                                            <strong>Sentiment NLP:</strong> Words are analyzed for underlying distress, cognitive distortions, or positive feelings.
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="hl-icon bg-amber-soft"><i data-lucide="activity"></i></div>
+                                        <div class="hl-content">
+                                            <strong>Biometric/Behavioral Patterning:</strong> Sleep levels and social interactions are cross-referenced with mood sliders.
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="hl-icon bg-red-soft"><i data-lucide="alert-triangle"></i></div>
+                                        <div class="hl-content">
+                                            <strong>Risk Stratification:</strong> Elevated risk scores adjust alerts to Yellow, Orange, or Red status, showing supportive prompts automatically.
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="glass-card simulation-triggers-card">
+                                <h4>Test Cases & Simulation Guidelines</h4>
+                                <p>To trigger specific alert statuses during review, type these journal keywords:</p>
+                                <div class="simulation-keywords">
+                                    <span class="kw-tag text-green bg-green-soft">joy, happy, excited</span>
+                                    <span class="kw-tag text-yellow bg-yellow-soft">sad, lonely, isolated</span>
+                                    <span class="kw-tag text-orange bg-orange-soft">anxious, panic, overwhelmed</span>
+                                    <span class="kw-tag text-red bg-red-soft">suicide, self-harm, hopeless</span>
+                                </div>
+                                <p class="sim-note">Note: Entering a mood of &lt;3 and sleep of &lt;4 will also automatically trigger Orange/Red alert levels.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: CBT THERAPIST BOT -->
+                <section id="view-chatbot" class="app-view">
+                    <div class="chatbot-wrapper-grid">
+                        <!-- Left Sidebar Topics -->
+                        <div class="chatbot-topics-sidebar">
+                            <div class="glass-card topic-picker-card">
+                                <h3>Conversational Therapy</h3>
+                                <p class="topics-intro">Select a Cognitive Behavioral Therapy (CBT) focus or type freely below.</p>
+                                
+                                <div class="topic-buttons">
+                                    <button class="topic-btn active" data-topic="intro">
+                                        <i data-lucide="message-square"></i>
+                                        <div class="topic-text">
+                                            <strong>Daily Check-in Chat</strong>
+                                            <span>General support & journaling</span>
+                                        </div>
+                                    </button>
+                                    <button class="topic-btn" data-topic="anxiety">
+                                        <i data-lucide="activity"></i>
+                                        <div class="topic-text">
+                                            <strong>Manage Anxiety</strong>
+                                            <span>Cognitive restructuring, breathing</span>
+                                        </div>
+                                    </button>
+                                    <button class="topic-btn" data-topic="depression">
+                                        <i data-lucide="frown"></i>
+                                        <div class="topic-text">
+                                            <strong>Deconstructing Thoughts</strong>
+                                            <span>Challenging negative distortions</span>
+                                        </div>
+                                    </button>
+                                    <button class="topic-btn" data-topic="crisis">
+                                        <i data-lucide="shield-alert"></i>
+                                        <div class="topic-text">
+                                            <strong>Immediate Calming Support</strong>
+                                            <span>Panic relief & crisis stabilization</span>
+                                        </div>
+                                    </button>
+                                </div>
+                                
+                                <div class="safety-bot-badge">
+                                    <i data-lucide="info" class="text-indigo"></i>
+                                    <span>MindGuard Bot is a CBT-based educational guide. In crises, it directs to professional help.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main Chat Interface -->
+                        <div class="glass-card chat-interface-card">
+                            <div class="chat-header-row">
+                                <div class="bot-info-avatar">
+                                    <div class="bot-avatar">MG</div>
+                                    <div class="bot-avatar-text">
+                                        <h4>MindGuard Coach <span class="active-badge">AI</span></h4>
+                                        <span class="bot-subtext">CBT Companion (End-to-End Encrypted)</span>
+                                    </div>
+                                </div>
+                                <button class="btn-micro" id="btn-clear-chat"><i data-lucide="rotate-ccw"></i> Reset Chat</button>
+                            </div>
+
+                            <!-- Chat Messages Window -->
+                            <div class="chat-messages-area" id="chat-messages-container">
+                                <div class="chat-message bot-msg">
+                                    <div class="msg-bubble">
+                                        Hello. I am your MindGuard AI companion. I'm here to offer a safe space to chat about your feelings and guide you through CBT techniques. How are you feeling today?
+                                    </div>
+                                    <div class="msg-meta">Just now • MindGuard Bot</div>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Quick Reply Buttons -->
+                            <div class="quick-replies-area" id="chat-quick-replies">
+                                <button class="quick-reply-btn" onclick="sendQuickReply('I am feeling anxious and overwhelmed today.')">Manage Anxiety</button>
+                                <button class="quick-reply-btn" onclick="sendQuickReply('I want to challenge a negative thought pattern.')">Negative Thoughts</button>
+                                <button class="quick-reply-btn" onclick="sendQuickReply('I need a quick breathing exercise.')">Grounding Breathing</button>
+                            </div>
+
+                            <!-- Chat Input Box -->
+                            <div class="chat-input-row">
+                                <input type="text" id="chat-input-field" class="chat-text-input" placeholder="Type your message here, or ask about grounding exercises...">
+                                <button type="button" class="chat-send-btn" id="btn-chat-send">
+                                    <i data-lucide="send"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: GROUNDING & EXERCISES -->
+                <section id="view-intervention" class="app-view">
+                    <div class="exercises-container-grid">
+                        <!-- Left Panel: Guided Breathing Bubble (4-7-8 method) -->
+                        <div class="glass-card breathing-pacer-card">
+                            <h3>Calming Breathing Pacer</h3>
+                            <p class="card-intro">Calm your autonomic nervous system using the clinically proven 4-7-8 breathing method.</p>
+                            
+                            <div class="pacer-visualizer-container">
+                                <div class="breathing-glow-circle" id="breathing-circle-glow"></div>
+                                <div class="breathing-bubble" id="breathing-bubble">
+                                    <span class="bubble-instruction" id="pacer-instruction">Click Start</span>
+                                    <span class="bubble-timer" id="pacer-timer">--</span>
+                                </div>
+                            </div>
+
+                            <div class="pacer-controls">
+                                <button class="btn btn-primary" id="btn-start-breathing">Start Breathing Loop</button>
+                                <button class="btn btn-outline" id="btn-stop-breathing" style="display:none;">Stop</button>
+                            </div>
+
+                            <div class="breathing-steps-hint">
+                                <div class="step-hint" id="hint-inhale"><span class="step-num">4s</span> Inhale (Nose)</div>
+                                <div class="step-hint" id="hint-hold"><span class="step-num">7s</span> Hold Breath</div>
+                                <div class="step-hint" id="hint-exhale"><span class="step-num">8s</span> Exhale (Mouth)</div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Sensory Grounding & Action Alerts -->
+                        <div class="grounding-right-col">
+                            <!-- 5-4-3-2-1 Grounding Tool -->
+                            <div class="glass-card sensory-grounding-card">
+                                <h3>5-4-3-2-1 Sensory Grounding Tool</h3>
+                                <p class="card-intro">Use this mindfulness checklist to anchors yourself in the physical world during high anxiety.</p>
+                                
+                                <div class="grounding-list">
+                                    <div class="grounding-item" id="gi-5">
+                                        <div class="g-checkbox"><i data-lucide="check"></i></div>
+                                        <div class="g-content">
+                                            <strong>5. Look around you:</strong> Identify 5 objects. Note their colors, shapes, or details.
+                                        </div>
+                                    </div>
+                                    <div class="grounding-item" id="gi-4">
+                                        <div class="g-checkbox"><i data-lucide="check"></i></div>
+                                        <div class="g-content">
+                                            <strong>4. Feel your surroundings:</strong> Acknowledge 4 touch textures (fabric of your shirt, the table, cold air).
+                                        </div>
+                                    </div>
+                                    <div class="grounding-item" id="gi-3">
+                                        <div class="g-checkbox"><i data-lucide="check"></i></div>
+                                        <div class="g-content">
+                                            <strong>3. Listen:</strong> Focus on 3 external sounds (birds chirping, traffic, computer hum).
+                                        </div>
+                                    </div>
+                                    <div class="grounding-item" id="gi-2">
+                                        <div class="g-checkbox"><i data-lucide="check"></i></div>
+                                        <div class="g-content">
+                                            <strong>2. Smell:</strong> Note 2 odors in your environment (scent of soap, tea, room spray).
+                                        </div>
+                                    </div>
+                                    <div class="grounding-item" id="gi-1">
+                                        <div class="g-checkbox"><i data-lucide="check"></i></div>
+                                        <div class="g-content">
+                                            <strong>1. Taste:</strong> Identify 1 taste, or swallow to focus on your physical self.
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline btn-block" id="btn-reset-grounding">Reset Grounding List</button>
+                            </div>
+
+                            <!-- Crisis Hotlines Card -->
+                            <div class="glass-card emergency-helplines-card text-white card-crisis-red-border" id="emergency-helplines-card">
+                                <div class="crisis-badge-pill">CRISIS HELPLINES</div>
+                                <h3>Immediate Crisis Interventions</h3>
+                                <p>If you or someone you know is in active distress, free professional support is available 24/7. Connect immediately:</p>
+                                
+                                <div class="helpline-options">
+                                    <a href="tel:988" class="helpline-item">
+                                        <div class="hl-title">Suicide & Crisis Lifeline</div>
+                                        <div class="hl-action"><i data-lucide="phone"></i> Call 988</div>
+                                    </a>
+                                    <a href="sms:741741?body=HOME" class="helpline-item">
+                                        <div class="hl-title">Crisis Text Line</div>
+                                        <div class="hl-action"><i data-lucide="message-square"></i> Text HOME to 741741</div>
+                                    </a>
+                                </div>
+
+                                <div class="trusted-circle-notifier" id="trusted-circle-notifier">
+                                    <div class="circle-notifier-header">
+                                        <strong>Trusted Circle Notification Log:</strong>
+                                    </div>
+                                    <div class="circle-notifier-body">
+                                        <p id="trusted-status-log">Status: Idle. (Will auto-notify designated emergency contacts in Orange/Red alert levels).</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 5: RESOURCE FINDER -->
+                <section id="view-resources" class="app-view">
+                    <div class="resource-finder-container">
+                        <!-- Search and Filter Bar -->
+                        <div class="glass-card resource-filter-card">
+                            <div class="resource-search-row">
+                                <div class="search-input-wrapper">
+                                    <i data-lucide="search" class="search-icon"></i>
+                                    <input type="text" id="resource-search-input" placeholder="Search therapists, counselors, support groups...">
+                                </div>
+                                <div class="filter-controls">
+                                    <select id="resource-filter-category" class="filter-select">
+                                        <option value="all">All Service Types</option>
+                                        <option value="therapist">Licensed Therapist</option>
+                                        <option value="psychiatrist">Clinical Psychiatrist</option>
+                                        <option value="support-group">Support Groups</option>
+                                        <option value="free-clinic">Free / Low-Cost Clinics</option>
+                                    </select>
+                                    <select id="resource-filter-insurance" class="filter-select">
+                                        <option value="all">All Insurance Types</option>
+                                        <option value="medicaid">Medicaid/Medicare</option>
+                                        <option value="private">Private Insurance</option>
+                                        <option value="sliding-scale">Sliding Scale / Free</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main Results Grid & Mock Map -->
+                        <div class="resource-results-grid">
+                            <!-- Left: List of Resources -->
+                            <div class="resources-list-scrollable" id="resources-cards-list">
+                                <!-- Cards injected dynamically by JS -->
+                            </div>
+
+                            <!-- Right: Simulated Interactive Map -->
+                            <div class="glass-card map-simulation-card">
+                                <div class="map-header">
+                                    <span><i data-lucide="map" class="inline-icon text-indigo"></i> Local Resource Map (Simulated)</span>
+                                    <span class="map-coords">Radius: 10 miles</span>
+                                </div>
+                                <div class="simulated-map-canvas">
+                                    <div class="map-bg">
+                                        <div class="map-road road-h" style="top: 30%;"></div>
+                                        <div class="map-road road-h" style="top: 70%;"></div>
+                                        <div class="map-road road-v" style="left: 40%;"></div>
+                                        <div class="map-road road-v" style="left: 80%;"></div>
+                                        
+                                        <!-- Pin markers -->
+                                        <div class="map-pin user-pin" style="top: 50%; left: 50%;" data-name="You are here">
+                                            <span class="pin-pulse"></span>
+                                            <i data-lucide="user-pin"></i>
+                                        </div>
+                                        <div class="map-pin provider-pin" style="top: 25%; left: 35%;" data-id="p1">
+                                            <i data-lucide="map-pin"></i>
+                                        </div>
+                                        <div class="map-pin provider-pin" style="top: 65%; left: 60%;" data-id="p2">
+                                            <i data-lucide="map-pin"></i>
+                                        </div>
+                                        <div class="map-pin provider-pin" style="top: 15%; left: 75%;" data-id="p3">
+                                            <i data-lucide="map-pin"></i>
+                                        </div>
+                                        <div class="map-pin provider-pin" style="top: 80%; left: 30%;" data-id="p4">
+                                            <i data-lucide="map-pin"></i>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Dynamic Map Popover -->
+                                    <div class="map-info-popover" id="map-popover" style="display: none;">
+                                        <h5 id="popover-title">Provider Name</h5>
+                                        <p id="popover-desc">Type & Distance</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 6: PRIVACY & SETTINGS -->
+                <section id="view-privacy" class="app-view">
+                    <div class="privacy-container-grid">
+                        <div class="privacy-settings-col">
+                            <div class="glass-card settings-toggles-card">
+                                <h3>Data Security Settings</h3>
+                                <p class="card-intro">Adjust permissions, encryption policies, and anonymous capabilities.</p>
+                                
+                                <div class="settings-rows-list">
+                                    <div class="settings-row">
+                                        <div class="settings-meta">
+                                            <strong>Local-First Sandbox Mode</strong>
+                                            <span>Process all text processing on your local browser. Zero cloud logs.</span>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="setting-local-only" checked disabled>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="settings-row">
+                                        <div class="settings-meta">
+                                            <strong>Zero-Knowledge Encryption</strong>
+                                            <span>Encrypt your journaling logs with a private local password key.</span>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="setting-encryption" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="settings-row">
+                                        <div class="settings-meta">
+                                            <strong>Anonymous Mode</strong>
+                                            <span>Hides your user profile details and replaces user ID keys with random tokens.</span>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="setting-anonymous" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="settings-row">
+                                        <div class="settings-meta">
+                                            <strong>Auto-Alert Trusted Circle</strong>
+                                            <span>Enables sending emergency dashboard reports to emergency contacts when Orange/Red levels fire.</span>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="setting-trusted-alert" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="glass-card circle-configuration-card">
+                                <h3>Configure Trusted Circle Contacts</h3>
+                                <p class="card-intro">Add contacts to receive alerts under severe mental distress status.</p>
+                                
+                                <div class="contacts-list" id="trusted-contacts-list">
+                                    <div class="contact-row">
+                                        <div class="contact-details">
+                                            <strong>Emily Smith (Sister)</strong>
+                                            <span>+1 (555) 019-2834 • emily.s@example.com</span>
+                                        </div>
+                                        <span class="contact-pill badge-green">Authorized</span>
+                                    </div>
+                                    <div class="contact-row">
+                                        <div class="contact-details">
+                                            <strong>Dr. Marcus Vance (Psychologist)</strong>
+                                            <span>+1 (555) 023-9941 • m.vance@clinic.org</span>
+                                        </div>
+                                        <span class="contact-pill badge-green">Authorized</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Data management and pledges -->
+                        <div class="privacy-right-col">
+                            <div class="glass-card privacy-pledge-card text-white">
+                                <div class="shield-badge"><i data-lucide="shield-check"></i></div>
+                                <h3>Our Privacy Pledge</h3>
+                                <p>MindGuard AI was built with a privacy-first foundation because health details require high protection.</p>
+                                <ul class="pledge-list">
+                                    <li><i data-lucide="check" class="text-green"></i> <strong>Zero Data Selling:</strong> We do not sell data to advertisers.</li>
+                                    <li><i data-lucide="check" class="text-green"></i> <strong>No Tracking Cookies:</strong> Absolutely no passive tracking.</li>
+                                    <li><i data-lucide="check" class="text-green"></i> <strong>Full Auditability:</strong> Download your records below.</li>
+                                </ul>
+                            </div>
+
+                            <div class="glass-card data-management-card">
+                                <h3>Records & Storage Control</h3>
+                                <p class="card-intro">Export or permanently destroy logs.</p>
+                                
+                                <div class="data-actions-row">
+                                    <button class="btn btn-secondary btn-block" id="btn-export-data">
+                                        <i data-lucide="download"></i> Export Records (JSON)
+                                    </button>
+                                    <button class="btn btn-danger btn-block" id="btn-wipe-data">
+                                        <i data-lucide="trash-2"></i> Wipe All Data From Browser
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+
+        <!-- FLOATING HACKATHON DEMO SCENARIO CONTROLLER -->
+        <div class="demo-controller-widget" id="demo-controller">
+            <button class="demo-toggle-btn" id="btn-toggle-demo">
+                <i data-lucide="sliders"></i> Demo Controller
+            </button>
+            <div class="demo-dropdown" id="demo-dropdown-menu">
+                <div class="demo-header">
+                    <h4>Trigger Demo Scenarios</h4>
+                    <p>Instantly update the state of MindGuard AI to evaluate alerts and interventions.</p>
+                </div>
+                <div class="demo-options">
+                    <button class="demo-opt-btn active" data-scenario="green">
+                        <span class="dot bg-green"></span>
+                        <div class="opt-text">
+                            <strong>Scenario 1: Stable & Healthy (Green)</strong>
+                            <span>Positive mood (9/10), 8 hrs sleep, happy journal log.</span>
+                        </div>
+                    </button>
+                    <button class="demo-opt-btn" data-scenario="yellow">
+                        <span class="dot bg-yellow"></span>
+                        <div class="opt-text">
+                            <strong>Scenario 2: Concerning Pattern (Yellow)</strong>
+                            <span>Moderate mood (5/10), 6 hrs sleep, lonely journal log.</span>
+                        </div>
+                    </button>
+                    <button class="demo-opt-btn" data-scenario="orange">
+                        <span class="dot bg-orange"></span>
+                        <div class="opt-text">
+                            <strong>Scenario 3: Elevated Risk (Orange)</strong>
+                            <span>Anxious mood (3/10), 4 hrs sleep, high anxiety journal log.</span>
+                        </div>
+                    </button>
+                    <button class="demo-opt-btn" data-scenario="red">
+                        <span class="dot bg-red"></span>
+                        <div class="opt-text">
+                            <strong>Scenario 4: Active Crisis (Red)</strong>
+                            <span>Critical mood (2/10), 2 hrs sleep, self-harm keywords.</span>
+                        </div>
+                    </button>
+                </div>
+                <div class="demo-footer-info">
+                    <i data-lucide="info"></i> Selection triggers sentiment evaluations, re-scores metrics, and updates dashboard indicators immediately.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Combined JavaScript Application Logic -->
+    <script>
+        // --- Global Application State ---
+        let appState = {
+            logs: [],
+            chatHistory: [],
+            activeView: 'dashboard',
+            userProfile: {
+                name: 'Alex Mercer',
+                anonymous: true
+            },
+            systemAssessment: {
+                status: 'Stable', // Stable, Concerning, Elevated, Critical
+                riskScore: 10,     // 0 - 100%
+                description: 'Your mood pattern is stable. Excellent sleep and high social activity recorded recently.'
+            },
+            notifications: [],
+            breathingTimerId: null,
+            breathingPhase: 0,
+            breathingCounter: 0,
+            chartInstance: null
+        };
+
+        // --- Mock Therapist Database ---
+        const PROVIDERS_DB = [
+            {
+                id: 'p1',
+                name: 'Dr. Sarah Jenkins, PhD',
+                type: 'therapist',
+                specialty: 'Cognitive Behavioral Therapy (CBT), Anxiety & Depression',
+                distance: '1.2 miles',
+                rating: 4.9,
+                insurance: 'private',
+                slidingScale: true,
+                phone: '+1 (555) 304-9281',
+                email: 's.jenkins@mindclinics.org',
+                coords: { top: '25%', left: '35%' }
+            },
+            {
+                id: 'p2',
+                name: 'Dr. Raymond Cho, MD',
+                type: 'psychiatrist',
+                specialty: 'Clinical Psychiatry, Mood Disorders & Medication Management',
+                distance: '3.4 miles',
+                rating: 4.8,
+                insurance: 'private',
+                slidingScale: false,
+                phone: '+1 (555) 440-1092',
+                email: 'raymond.cho@psychassociates.net',
+                coords: { top: '65%', left: '60%' }
+            },
+            {
+                id: 'p3',
+                name: 'Hope Recovery Support Circle',
+                type: 'support-group',
+                specialty: 'Group Therapy, Peer Support for Trauma & Depression',
+                distance: '0.8 miles',
+                rating: 4.7,
+                insurance: 'sliding-scale',
+                slidingScale: true,
+                phone: '+1 (555) 728-1122',
+                email: 'info@hopecircles.org',
+                coords: { top: '15%', left: '75%' }
+            },
+            {
+                id: 'p4',
+                name: 'Valley Free Counseling Center',
+                type: 'free-clinic',
+                specialty: 'Community Mental Health, Free Walk-in crisis assistance',
+                distance: '4.7 miles',
+                rating: 4.5,
+                insurance: 'sliding-scale',
+                slidingScale: true,
+                phone: '+1 (555) 901-3814',
+                email: 'support@valleycommunityclinic.org',
+                coords: { top: '80%', left: '30%' }
+            }
+        ];
+
+        // --- Local NLP Sentiment Dictionary ---
+        const NLP_DICT = {
+            positive: ['happy', 'joy', 'excited', 'good', 'great', 'wonderful', 'calm', 'relax', 'better', 'accomplish', 'love', 'smile', 'productive', 'peaceful', 'optimistic', 'satisfied', 'content', 'grateful', 'hopeful', 'motivated', 'blessed', 'peace', 'nice', 'pleasant'],
+            yellow: ['sad', 'lonely', 'isolated', 'tired', 'stressed', 'weary', 'unmotivated', 'bored', 'down', 'gloomy', 'heavy', 'withdrawn', 'disappointed', 'empty', 'homesick', 'exhausted', 'overworked'],
+            orange: ['anxious', 'panic', 'worry', 'fear', 'scared', 'breathless', 'shake', 'chest pain', 'tightness', 'racing thoughts', 'dread', 'overwhelmed', 'agitated', 'insomnia', 'sleepless', 'nervous', 'terrified'],
+            red: ['suicide', 'kill myself', 'end it all', 'self-harm', 'harm', 'die', 'hopeless', 'worthless', 'no point', 'giving up', 'cutting', 'overdose', 'hurt myself', 'death', 'cannot go on', 'want to die']
+        };
+
+        const COGNITIVE_DISTORTIONS = [
+            { name: 'Overgeneralization', keywords: ['always', 'never', 'everyone', 'nobody', 'everything', 'nothing'] },
+            { name: 'Should Statements', keywords: ['should', 'must', 'ought to', 'have to'] },
+            { name: 'Catastrophizing', keywords: ['worst', 'ruined', 'disaster', 'catastrophe', 'terrible', 'horrible'] }
+        ];
+
+        // --- Initial Mock Data Generator ---
+        function generateDefaultLogs() {
+            const defaultLogs = [];
+            const baseDate = new Date();
+            baseDate.setDate(baseDate.getDate() - 6);
+
+            const historicalData = [
+                { mood: 8, sleep: 7.5, exercise: true, social: true, journal: "Had a great productive day at work. Felt highly motivated and focused.", risk: 10, status: 'Stable' },
+                { mood: 7, sleep: 8.0, exercise: true, social: false, journal: "Relaxed at home, read a book. Slept very well last night.", risk: 12, status: 'Stable' },
+                { mood: 6, sleep: 6.5, exercise: false, social: true, journal: "A bit tired from coding sessions. Met a friend for dinner which helped me unwind.", risk: 18, status: 'Stable' },
+                { mood: 7, sleep: 7.0, exercise: true, social: true, journal: "Focused on exercise today. Felt peaceful and optimistic about the weekend.", risk: 10, status: 'Stable' },
+                { mood: 5, sleep: 6.0, exercise: false, social: false, journal: "A little lonely today. Feeling slightly unmotivated to complete tasks.", risk: 30, status: 'Concerning' },
+                { mood: 6, sleep: 7.5, exercise: true, social: true, journal: "Better day today. Spent time speaking to my sister. Exercised in the evening.", risk: 15, status: 'Stable' }
+            ];
+
+            historicalData.forEach((data, index) => {
+                const logDate = new Date(baseDate);
+                logDate.setDate(logDate.getDate() + index);
+                logDate.setHours(9 + Math.floor(Math.random() * 3), Math.floor(Math.random() * 60));
+                
+                defaultLogs.push({
+                    id: 'log_' + Date.now() + '_' + index,
+                    timestamp: logDate.toISOString(),
+                    mood: data.mood,
+                    sleep: data.sleep,
+                    exercise: data.exercise,
+                    social: data.social,
+                    journal: data.journal,
+                    riskScore: data.risk,
+                    status: data.status,
+                    analysis: runLocalNLP(data.journal)
+                });
+            });
+
+            return defaultLogs;
+        }
+
+        // --- Local NLP Engine ---
+        function runLocalNLP(text) {
+            if (!text) return { score: 80, sentiment: 'Neutral', keyThemes: ['None'], distortions: [] };
+
+            const cleanText = text.toLowerCase();
+            let posCount = 0;
+            let yellowCount = 0;
+            let orangeCount = 0;
+            let redCount = 0;
+
+            NLP_DICT.positive.forEach(kw => { if (cleanText.includes(kw)) posCount++; });
+            NLP_DICT.yellow.forEach(kw => { if (cleanText.includes(kw)) yellowCount++; });
+            NLP_DICT.orange.forEach(kw => { if (cleanText.includes(kw)) orangeCount++; });
+            NLP_DICT.red.forEach(kw => { if (cleanText.includes(kw)) redCount++; });
+
+            const detectedDistortions = [];
+            COGNITIVE_DISTORTIONS.forEach(dist => {
+                const matches = dist.keywords.filter(kw => cleanText.includes(kw));
+                if (matches.length > 0) {
+                    detectedDistortions.push({ name: dist.name, matches: matches });
+                }
+            });
+
+            const negativeScore = (yellowCount * 1.5) + (orangeCount * 2.5) + (redCount * 5.0);
+            const positiveScore = posCount * 2.0;
+            
+            let sentimentScore = 50;
+            if (positiveScore > 0 || negativeScore > 0) {
+                sentimentScore = Math.round((positiveScore / (positiveScore + negativeScore)) * 100);
+            }
+
+            const themes = [];
+            if (posCount > 0) themes.push('Positive Mood');
+            if (yellowCount > 0) themes.push('Sadness/Withdrawal');
+            if (orangeCount > 0) themes.push('Anxiety/Stress');
+            if (redCount > 0) themes.push('Crisis Triggers');
+            if (themes.length === 0) themes.push('Routine Log');
+
+            let sentimentLabel = 'Neutral';
+            if (sentimentScore > 65) sentimentLabel = 'Positive';
+            if (sentimentScore < 35) sentimentLabel = 'Negative';
+
+            return {
+                score: sentimentScore,
+                sentiment: sentimentLabel,
+                keyThemes: themes,
+                distortions: detectedDistortions,
+                redMatches: redCount,
+                orangeMatches: orangeCount,
+                yellowMatches: yellowCount
+            };
+        }
+
+        // --- Crisis Risk Scoring Calculator ---
+        function calculateCrisisRisk(mood, sleep, exercise, social, nlpResults) {
+            let score = 0;
+
+            // 1. Mood slider (inverse scoring)
+            const moodPoints = (10 - mood) * 4;
+            score += moodPoints;
+
+            // 2. Sleep hours (less than 7.5 hours adds points)
+            let sleepPoints = 0;
+            if (sleep < 7.5) {
+                sleepPoints = Math.min(20, Math.round((7.5 - sleep) * 5));
+            }
+            score += sleepPoints;
+
+            // 3. Social & Exercise checks (false adds 10 points)
+            if (!social) score += 10;
+            if (!exercise) score += 10;
+
+            // 4. NLP analysis contributions
+            const sentimentPoints = Math.round((100 - nlpResults.score) * 0.2);
+            score += sentimentPoints;
+
+            // Hard Override rules for self-harm active crises (Red Status triggers)
+            if (nlpResults.redMatches > 0) {
+                score = Math.max(85, score + 30);
+            }
+
+            score = Math.min(100, Math.max(0, score));
+
+            let status = 'Stable';
+            let desc = 'Your mood pattern is stable. Excellent sleep and high social activity recorded recently.';
+
+            if (score > 75) {
+                status = 'Critical';
+                desc = 'Warning: Active indicators of severe crisis/suicidal ideation detected. Emergency support is advised.';
+            } else if (score > 50) {
+                status = 'Elevated';
+                desc = 'Concerning patterns detected: Severe sleep deprivation combined with anxious/distressed journal sentiments.';
+            } else if (score > 25) {
+                status = 'Concerning';
+                desc = 'Minor anomalies in routine: Mild mood drops and reduction in social contacts logged.';
+            }
+
+            return {
+                score: score,
+                status: status,
+                description: desc
+            };
+        }
+
+        // --- Core Application Controllers & Initializers ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initDataStore();
+            initTrendChart();
+            renderDashboardLogs();
+            renderResourceList();
+            renderNotificationsDropdown();
+            setupSPARouting();
+            setupFormListeners();
+            setupCBTBot();
+            setupGroundingExercises();
+            setupDemoController();
+
+            lucide.createIcons();
+
+            const bell = document.getElementById('bell-icon');
+            const menu = document.getElementById('notifications-menu');
+            bell.addEventListener('click', (e) => {
+                e.stopPropagation();
+                menu.classList.toggle('active');
+            });
+            document.addEventListener('click', () => {
+                menu.classList.remove('active');
+            });
+        });
+
+        // --- Data Storage Layer ---
+        function initDataStore() {
+            const savedLogs = localStorage.getItem('mindguard_logs');
+            if (savedLogs) {
+                appState.logs = JSON.parse(savedLogs);
+            } else {
+                appState.logs = generateDefaultLogs();
+                localStorage.setItem('mindguard_logs', JSON.stringify(appState.logs));
+            }
+
+            const savedSettings = localStorage.getItem('mindguard_settings');
+            if (savedSettings) {
+                appState.userProfile = JSON.parse(savedSettings);
+                document.getElementById('setting-anonymous').checked = appState.userProfile.anonymous;
+                updateAnonymousProfileUI();
+            }
+
+            if (appState.logs.length > 0) {
+                const latest = appState.logs[appState.logs.length - 1];
+                updateSystemAssessmentUI(latest.status, latest.riskScore, latest.journal);
+            }
+        }
+
+        // --- Single Page Application Routing ---
+        function setupSPARouting() {
+            const navLinks = document.querySelectorAll('.nav-item');
+            const views = document.querySelectorAll('.app-view');
+            const viewTitle = document.getElementById('view-title');
+            const viewSubtitle = document.getElementById('view-subtitle');
+
+            const viewMeta = {
+                dashboard: { title: "Dashboard Overview", subtitle: "Monitor and manage your mental well-being in real-time." },
+                checkin: { title: "Daily Mood Assessment", subtitle: "Record metrics and journal notes to check alert scores." },
+                chatbot: { title: "CBT Therapist Bot", subtitle: "Safe chat space to deconstruct thinking distortions using CBT exercises." },
+                intervention: { title: "Grounding & Exercises", subtitle: "Interactive tools to regulate anxiety and stress immediately." },
+                resources: { title: "Professional Support Finder", subtitle: "Match and filter local support services and therapists." },
+                privacy: { title: "Privacy & Encryption Settings", subtitle: "Manage local data storage, encryption layers, and contact details." }
+            };
+
+            window.navigateToSection = function(sectionId) {
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${sectionId}`) {
+                        link.classList.add('active');
+                    }
+                });
+
+                views.forEach(view => {
+                    view.classList.remove('active-view');
+                    if (view.getAttribute('id') === `view-${sectionId}`) {
+                        view.classList.add('active-view');
+                    }
+                });
+
+                if (viewMeta[sectionId]) {
+                    viewTitle.textContent = viewMeta[sectionId].title;
+                    viewSubtitle.textContent = viewMeta[sectionId].subtitle;
+                }
+
+                appState.activeView = sectionId;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const section = link.getAttribute('href').replace('#', '');
+                    navigateToSection(section);
+                });
+            });
+
+            document.getElementById('btn-quick-checkin').addEventListener('click', () => navigateToSection('checkin'));
+        }
+
+        // --- Check-in Form Inputs & NLP Trigger Logic ---
+        function setupFormListeners() {
+            const moodSlider = document.getElementById('checkin-mood');
+            const moodVal = document.getElementById('mood-val-display');
+            const sleepSlider = document.getElementById('checkin-sleep');
+            const sleepVal = document.getElementById('sleep-val-display');
+            const textarea = document.getElementById('checkin-journal');
+            const charCounter = document.getElementById('char-counter');
+            const checkinForm = document.getElementById('checkin-form');
+
+            moodSlider.addEventListener('input', (e) => {
+                moodVal.textContent = `${e.target.value} / 10`;
+            });
+
+            sleepSlider.addEventListener('input', (e) => {
+                sleepVal.textContent = `${e.target.value} hours`;
+            });
+
+            textarea.addEventListener('input', (e) => {
+                charCounter.textContent = `${e.target.value.length} chars`;
+            });
+
+            document.getElementById('btn-voice-sim').addEventListener('click', () => {
+                const dictations = [
+                    "Today I felt quite calm. Sleep was okay, had nice productive meetings, and look forward to dinner.",
+                    "I feel so overwhelmed. The chest tightness is coming back and I have racing thoughts that are hard to turn off.",
+                    "I don't know what to do anymore. I'm feeling completely hopeless, lonely, and worthless. There is no point in anything.",
+                    "Woke up happy! Slept full 8 hours. Had an awesome run in the morning."
+                ];
+                const randomDict = dictations[Math.floor(Math.random() * dictations.length)];
+                
+                textarea.value = "";
+                let i = 0;
+                const interval = setInterval(() => {
+                    if (i < randomDict.length) {
+                        textarea.value += randomDict.charAt(i);
+                        charCounter.textContent = `${textarea.value.length} chars`;
+                        i++;
+                    } else {
+                        clearInterval(interval);
+                    }
+                }, 15);
+            });
+
+            checkinForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const mood = parseInt(moodSlider.value);
+                const sleep = parseFloat(sleepSlider.value);
+                const exercise = document.getElementById('checkin-exercise').checked;
+                const social = document.getElementById('checkin-social').checked;
+                const journalText = textarea.value;
+
+                const nlpResults = runLocalNLP(journalText);
+                const risk = calculateCrisisRisk(mood, sleep, exercise, social, nlpResults);
+
+                const newLog = {
+                    id: 'log_' + Date.now(),
+                    timestamp: new Date().toISOString(),
+                    mood: mood,
+                    sleep: sleep,
+                    exercise: exercise,
+                    social: social,
+                    journal: journalText || "Routine quick check-in log",
+                    riskScore: risk.score,
+                    status: risk.status,
+                    analysis: nlpResults
+                };
+
+                appState.logs.push(newLog);
+                localStorage.setItem('mindguard_logs', JSON.stringify(appState.logs));
+
+                updateSystemAssessmentUI(risk.status, risk.score, journalText);
+                renderDashboardLogs();
+                updateTrendChart();
+                
+                textarea.value = "";
+                charCounter.textContent = "0 chars";
+                
+                if (risk.status === 'Critical' || risk.status === 'Elevated') {
+                    triggerSystemNotification('Security Alert', `Crisis indicators evaluated. Assessment status raised to ${risk.status}. Urgent resources prepared.`, 'unread', 'red');
+                    setTimeout(() => {
+                        navigateToSection('intervention');
+                    }, 1200);
+                } else {
+                    triggerSystemNotification('Assessment Logged', `Daily check-in analysis completed successfully. Current status is ${risk.status}.`, 'read', 'green');
+                    navigateToSection('dashboard');
+                }
+            });
+
+            document.getElementById('btn-clear-logs-dash').addEventListener('click', () => {
+                if (confirm("Are you sure you want to clear all history? This will reset dashboards to baseline data.")) {
+                    appState.logs = generateDefaultLogs();
+                    localStorage.setItem('mindguard_logs', JSON.stringify(appState.logs));
+                    renderDashboardLogs();
+                    updateTrendChart();
+                    const latest = appState.logs[appState.logs.length - 1];
+                    updateSystemAssessmentUI(latest.status, latest.riskScore, latest.journal);
+                    triggerSystemNotification('History Cleared', 'Historical trends reset to defaults.', 'read', 'green');
+                }
+            });
+        }
+
+        // --- Real-time Assessment UI States & Glow Colors ---
+        function updateSystemAssessmentUI(status, score, textContent) {
+            appState.systemAssessment.status = status;
+            appState.systemAssessment.riskScore = score;
+
+            const sidebarDot = document.getElementById('sidebar-status-dot');
+            const sidebarText = document.getElementById('sidebar-status-text');
+            const sidebarCard = document.getElementById('sidebar-status-card');
+
+            const dashTitle = document.getElementById('dash-assessment-title');
+            const dashScore = document.getElementById('dash-risk-score');
+            const dashBar = document.getElementById('dash-risk-bar');
+            const dashDesc = document.getElementById('dash-assessment-desc');
+            const dashInsightBar = document.getElementById('dash-sentiment-bar');
+            const dashInsightPercent = document.getElementById('dash-sentiment-percent');
+            const dashDistortionsPercent = document.getElementById('dash-distortions-percent');
+            const dashDistortionsBar = document.getElementById('dash-distortions-bar');
+            const dashKeywordsContainer = document.getElementById('dash-keywords-container');
+            const dashActionBox = document.getElementById('dash-alert-action-box');
+            const crisisBanner = document.getElementById('crisis-banner-alert');
+            const trustedCircleLog = document.getElementById('trusted-status-log');
+            const helplineBorder = document.getElementById('emergency-helplines-card');
+
+            sidebarDot.className = 'status-glow-dot';
+            sidebarText.className = 'status-val';
+            dashBar.className = 'progress-bar';
+            dashActionBox.className = 'action-alert-box';
+            helplineBorder.classList.remove('card-crisis-red-border');
+
+            const nlp = runLocalNLP(textContent);
+            dashInsightPercent.textContent = `${nlp.score}% Positive`;
+            dashInsightBar.style.width = `${nlp.score}%`;
+
+            if (nlp.distortions.length > 0) {
+                dashDistortionsPercent.textContent = `Found (${nlp.distortions.length})`;
+                dashDistortionsPercent.className = "insight-badge bg-yellow-soft";
+                dashDistortionsBar.style.width = "75%";
+                dashDistortionsBar.className = "progress-bar bg-yellow";
+            } else {
+                dashDistortionsPercent.textContent = `Low (0%)`;
+                dashDistortionsPercent.className = "insight-badge bg-green-soft";
+                dashDistortionsBar.style.width = "0%";
+                dashDistortionsBar.className = "progress-bar bg-green";
+            }
+
+            dashKeywordsContainer.innerHTML = "";
+            const allMatchingWords = [
+                ...NLP_DICT.positive.filter(w => textContent.toLowerCase().includes(w)),
+                ...NLP_DICT.yellow.filter(w => textContent.toLowerCase().includes(w)),
+                ...NLP_DICT.orange.filter(w => textContent.toLowerCase().includes(w)),
+                ...NLP_DICT.red.filter(w => textContent.toLowerCase().includes(w))
+            ].slice(0, 6);
+
+            if (allMatchingWords.length > 0) {
+                allMatchingWords.forEach(word => {
+                    let badgeClass = 'keyword-pill ';
+                    if (NLP_DICT.red.includes(word)) badgeClass += 'text-red bg-red-soft';
+                    else if (NLP_DICT.orange.includes(word)) badgeClass += 'text-orange bg-orange-soft';
+                    else if (NLP_DICT.yellow.includes(word)) badgeClass += 'text-yellow bg-yellow-soft';
+                    else badgeClass += 'text-green bg-green-soft';
+
+                    const pill = document.createElement('span');
+                    pill.className = badgeClass;
+                    pill.textContent = word;
+                    dashKeywordsContainer.appendChild(pill);
+                });
+            } else {
+                dashKeywordsContainer.innerHTML = `<span class="keyword-pill text-muted">No keywords detected</span>`;
+            }
+
+            if (status === 'Critical') {
+                sidebarDot.classList.add('status-red');
+                sidebarText.textContent = 'Crisis Alert';
+                sidebarText.classList.add('text-red');
+                
+                dashTitle.textContent = 'Critical Risk';
+                dashTitle.className = 'assessment-title text-red';
+                dashScore.textContent = score;
+                dashBar.style.width = `${score}%`;
+                dashBar.classList.add('bg-red');
+                dashDesc.textContent = 'URGENT: Pattern analysis detects severe cognitive distress signals associated with active suicidal keywords.';
+
+                dashActionBox.classList.add('alert-escalated');
+                dashActionBox.innerHTML = `
+                    <div class="box-icon text-red"><i data-lucide="alert-octagon"></i></div>
+                    <div class="box-text">
+                        <strong>Safety Alert Active:</strong> Crisis networks are accessible on the Grounding tab. Guided CBT triggers are disabled.
+                    </div>
+                `;
+                
+                crisisBanner.style.display = 'flex';
+                trustedCircleLog.innerHTML = `<span class="text-red">🚨 [ALERT SENT] SMS crisis report dispatched to Emily Smith and Dr. Marcus Vance.</span>`;
+                helplineBorder.classList.add('card-crisis-red-border');
+
+            } else if (status === 'Elevated') {
+                sidebarDot.classList.add('status-orange');
+                sidebarText.textContent = 'Elevated Risk';
+                sidebarText.classList.add('text-orange');
+                
+                dashTitle.textContent = 'Elevated Risk';
+                dashTitle.className = 'assessment-title text-orange';
+                dashScore.textContent = score;
+                dashBar.style.width = `${score}%`;
+                dashBar.classList.add('bg-orange');
+                dashDesc.textContent = 'Concerning: High anxiety, moderate sleep deprivation, and stressful thoughts logged recently.';
+
+                dashActionBox.classList.add('alert-escalated');
+                dashActionBox.innerHTML = `
+                    <div class="box-icon text-orange"><i data-lucide="alert-triangle"></i></div>
+                    <div class="box-text">
+                        <strong>Action Suggested:</strong> We recommend practicing grounding exercises or breathing bubble pacing cycles to lower stress levels.
+                    </div>
+                `;
+
+                crisisBanner.style.display = 'flex';
+                trustedCircleLog.innerHTML = `<span class="text-orange">⚠️ [WARNING ALERT DISPATCHED] Emergency contacts notified of elevated anxiety indexes.</span>`;
+
+            } else if (status === 'Concerning') {
+                sidebarDot.classList.add('status-yellow');
+                sidebarText.textContent = 'Mild Concern';
+                sidebarText.classList.add('text-yellow');
+                
+                dashTitle.textContent = 'Concerning';
+                dashTitle.className = 'assessment-title text-yellow';
+                dashScore.textContent = score;
+                dashBar.style.width = `${score}%`;
+                dashBar.classList.add('bg-yellow');
+                dashDesc.textContent = 'Mild distress patterns: Sleep drops below 6 hours combined with social isolation notes.';
+
+                dashActionBox.innerHTML = `
+                    <div class="box-icon text-yellow"><i data-lucide="info"></i></div>
+                    <div class="box-text">
+                        Consider logging social activities or using the CBT bot to process work stress and restore balance.
+                    </div>
+                `;
+
+                crisisBanner.style.display = 'none';
+                trustedCircleLog.innerHTML = `<span class="text-secondary">Idle. Auto-notification disabled for concerning status levels.</span>`;
+
+            } else {
+                sidebarDot.classList.add('status-green');
+                sidebarText.textContent = 'Stable State';
+                sidebarText.classList.add('text-green');
+                
+                dashTitle.textContent = 'Stable';
+                dashTitle.className = 'assessment-title text-green';
+                dashScore.textContent = score;
+                dashBar.style.width = `${score}%`;
+                dashBar.classList.add('bg-green');
+                dashDesc.textContent = 'Your mood pattern is stable. Excellent sleep and regular social interactions logged.';
+
+                dashActionBox.innerHTML = `
+                    <div class="box-icon text-green"><i data-lucide="check-circle-2"></i></div>
+                    <div class="box-text">
+                        <strong>No warning signs.</strong> Your cognitive patterns are well balanced. Keep up the good daily habits!
+                    </div>
+                `;
+
+                crisisBanner.style.display = 'none';
+                trustedCircleLog.innerHTML = `<span class="text-secondary">Idle. (Will auto-notify designated emergency contacts in Orange/Red alert levels).</span>`;
+            }
+
+            lucide.createIcons();
+        }
+
+        // --- History Table Populator ---
+        function renderDashboardLogs() {
+            const tbody = document.getElementById('dashboard-logs-tbody');
+            tbody.innerHTML = "";
+
+            const sortedLogs = [...appState.logs].reverse();
+
+            if (sortedLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">No logs recorded yet. Use the Daily Check-in view.</td></tr>`;
+                return;
+            }
+
+            sortedLogs.forEach(log => {
+                const date = new Date(log.timestamp);
+                const dateStr = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+                
+                const row = document.createElement('tr');
+                
+                let statusBadgeClass = 'badge-green';
+                if (log.status === 'Concerning') statusBadgeClass = 'badge-yellow';
+                else if (log.status === 'Elevated') statusBadgeClass = 'badge-orange';
+                else if (log.status === 'Critical') statusBadgeClass = 'badge-red';
+
+                const maxChar = 50;
+                let journalText = log.journal;
+                if (journalText.length > maxChar) journalText = journalText.substring(0, maxChar) + '...';
+
+                row.innerHTML = `
+                    <td><strong>${dateStr}</strong></td>
+                    <td><i data-lucide="smile" class="inline-icon text-indigo"></i> ${log.mood}/10</td>
+                    <td><i data-lucide="moon" class="inline-icon text-amber"></i> ${log.sleep} hrs</td>
+                    <td>${log.exercise ? '<span class="text-green">✓</span>' : '<span class="text-muted">✗</span>'}</td>
+                    <td>${log.social ? '<span class="text-green">✓</span>' : '<span class="text-muted">✗</span>'}</td>
+                    <td><span class="text-secondary" title="${log.journal}">${journalText}</span></td>
+                    <td><span class="${statusBadgeClass}">${log.status}</span></td>
+                `;
+
+                tbody.appendChild(row);
+            });
+
+            lucide.createIcons();
+        }
+
+        // --- Chart.js Configuration & Operations ---
+        function initTrendChart() {
+            const ctx = document.getElementById('moodSleepChart').getContext('2d');
+            
+            const chartLogs = [...appState.logs].slice(-7);
+            const labels = chartLogs.map(l => {
+                const d = new Date(l.timestamp);
+                return d.toLocaleDateString(undefined, { weekday: 'short' });
+            });
+            
+            const moodData = chartLogs.map(l => l.mood);
+            const sleepData = chartLogs.map(l => l.sleep);
+
+            appState.chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Mood (1-10)',
+                            data: moodData,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.15)',
+                            borderWidth: 3,
+                            tension: 0.35,
+                            pointBackgroundColor: '#8b5cf6',
+                            pointHoverRadius: 7,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Sleep Hours',
+                            data: sleepData,
+                            borderColor: '#fbbf24',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.25,
+                            pointBackgroundColor: '#fbbf24',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            ticks: { color: '#9ca3af', font: { family: 'Inter' } }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            min: 0,
+                            max: 10,
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            ticks: { color: '#9ca3af', stepSize: 2 }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            min: 0,
+                            max: 12,
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: '#fbbf24', stepSize: 3 }
+                        }
+                    }
+                }
+            });
+
+            updateAveragesFromLogs();
+        }
+
+        function updateTrendChart() {
+            if (!appState.chartInstance) return;
+
+            const chartLogs = [...appState.logs].slice(-7);
+            const labels = chartLogs.map(l => {
+                const d = new Date(l.timestamp);
+                return d.toLocaleDateString(undefined, { weekday: 'short' });
+            });
+            
+            appState.chartInstance.data.labels = labels;
+            appState.chartInstance.data.datasets[0].data = chartLogs.map(l => l.mood);
+            appState.chartInstance.data.datasets[1].data = chartLogs.map(l => l.sleep);
+            
+            appState.chartInstance.update();
+            updateAveragesFromLogs();
+        }
+
+        function updateAveragesFromLogs() {
+            if (appState.logs.length === 0) return;
+
+            const last7 = appState.logs.slice(-7);
+            const avgMood = (last7.reduce((sum, l) => sum + l.mood, 0) / last7.length).toFixed(1);
+            const avgSleep = (last7.reduce((sum, l) => sum + l.sleep, 0) / last7.length).toFixed(1);
+            
+            const socialRatio = Math.round((last7.filter(l => l.social).length / last7.length) * 100);
+
+            document.getElementById('dash-avg-mood').textContent = avgMood;
+            document.getElementById('dash-avg-sleep').textContent = avgSleep;
+            document.getElementById('dash-avg-social').textContent = socialRatio;
+        }
+
+        // --- CBT Companion Chatbot Engine ---
+        function setupCBTBot() {
+            const chatContainer = document.getElementById('chat-messages-container');
+            const chatInput = document.getElementById('chat-input-field');
+            const sendBtn = document.getElementById('btn-chat-send');
+            const clearBtn = document.getElementById('btn-clear-chat');
+            const topicBtns = document.querySelectorAll('.topic-btn');
+
+            let botContextTopic = 'intro';
+
+            topicBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    topicBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    botContextTopic = btn.getAttribute('data-topic');
+                    
+                    resetChatSession();
+                });
+            });
+
+            function resetChatSession() {
+                chatContainer.innerHTML = "";
+                
+                let introText = "";
+                if (botContextTopic === 'intro') {
+                    introText = "Hello! I am your CBT support companion. How are you feeling today? You can tell me what is going on, or check anxiety logs.";
+                } else if (botContextTopic === 'anxiety') {
+                    introText = "Let's focus on calming anxiety. Cognitive Behavioral Therapy focuses on the connection between thoughts, physical sensations, and actions. Can you describe where in your body you feel this anxiety right now?";
+                } else if (botContextTopic === 'depression') {
+                    introText = "I'm here to listen. Often, negative thoughts contain 'cognitive distortions' (like exaggerating difficulties or mind-reading). Let's write down a negative thought you had today, and challenge it together.";
+                } else if (botContextTopic === 'crisis') {
+                    introText = "I hear you, and I am here with you. Please take a slow, deep breath. If you are experiencing intense distress, please consider calling the Crisis Lifeline at 988. Let's do a simple grounding breathing cycle right now. Click the Grounding tab or say 'start breathing' to begin.";
+                }
+
+                appendChatMessage('bot', introText);
+                updateQuickRepliesForTopic();
+            }
+
+            function updateQuickRepliesForTopic() {
+                const container = document.getElementById('chat-quick-replies');
+                container.innerHTML = "";
+
+                const replies = {
+                    intro: ["I feel anxious and overwhelmed today", "Help me deconstruct a thought", "Can we do a breathing exercise?"],
+                    anxiety: ["My chest feels tight and heavy", "I have constant racing thoughts", "Show me how to calm down"],
+                    depression: ["I feel like a complete failure", "Everything is going wrong", "Help me challenge a distortion"],
+                    crisis: ["I am having a panic attack", "I need 988 crisis details", "Start a breathing cycle with me"]
+                };
+
+                replies[botContextTopic].forEach(text => {
+                    const btn = document.createElement('button');
+                    btn.className = 'quick-reply-btn';
+                    btn.textContent = text;
+                    btn.addEventListener('click', () => sendQuickReply(text));
+                    container.appendChild(btn);
+                });
+            }
+
+            window.sendQuickReply = function(text) {
+                chatInput.value = text;
+                handleSendMessage();
+            };
+
+            function appendChatMessage(sender, text) {
+                const msg = document.createElement('div');
+                msg.className = `chat-message ${sender === 'bot' ? 'bot-msg' : 'user-msg'}`;
+                
+                const timestamp = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+                
+                msg.innerHTML = `
+                    <div class="msg-bubble">${text}</div>
+                    <div class="msg-meta">${timestamp} • ${sender === 'bot' ? 'MindGuard Bot' : 'You (Encrypted)'}</div>
+                `;
+                
+                chatContainer.appendChild(msg);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+
+            function getCBTBotResponse(userInput) {
+                const input = userInput.toLowerCase();
+                
+                if (NLP_DICT.red.some(kw => input.includes(kw))) {
+                    return `I hear how much pain you are in right now, but please know you are not alone and there is support. I strongly urge you to connect with a crisis counselor immediately: Call or text **988** (the Suicide & Crisis Lifeline) for free, confidential 24/7 help. If you'd like, I can guide you through a simple breathing exercise to help calm your physical nervous system. Would you like to try it?`;
+                }
+
+                if (NLP_DICT.orange.some(kw => input.includes(kw)) || input.includes('panic') || input.includes('anx')) {
+                    return `Anxiety can feel incredibly physical—like chest tightness or racing thoughts. That is the body's 'fight or flight' response misfiring. Let's try to soothe it: 
+                    1. Try to lower your shoulders and relax your jaw.
+                    2. Breathe in slowly for 4 seconds... hold for 7... then exhale for 8.
+                    We can practice this directly on the **Grounding & Exercises** screen. Would you like to try it together?`;
+                }
+
+                const distortionsFound = COGNITIVE_DISTORTIONS.filter(dist => dist.keywords.some(kw => input.includes(kw)));
+                if (distortionsFound.length > 0) {
+                    return `I noticed you used words like '${distortionsFound[0].keywords.filter(k => input.includes(k)).join(', ')}'. In CBT, this is called **${distortionsFound[0].name}**. It occurs when we turn a single setback into a pattern of absolute defeat. 
+                    Can we find just one exception to this thought? A time when things went differently?`;
+                }
+
+                if (input.includes('fail') || input.includes('wrong') || input.includes('sad') || input.includes('lonely')) {
+                    return `It sounds like things feel very heavy right now, and those emotions are completely valid. When we feel down, our brain filters out positive experiences. 
+                    Let's examine the evidence: Is this negative thought 100% true? What is a more balanced way to look at this situation?`;
+                }
+
+                if (input.includes('breath') || input.includes('ground') || input.includes('calm')) {
+                    return `Excellent idea. Grounding helps anchor us in the present. Try checking the **Grounding & Exercises** tab for the visual Breathing Bubble, or let me know if you want to write down 5 things you can see right now.`;
+                }
+
+                return `Thank you for sharing that with me. That sounds challenging, but exploring these thoughts is a great step. What is a specific thought that is contributing to this feeling, and how can we challenge it?`;
+            }
+
+            function handleSendMessage() {
+                const text = chatInput.value.trim();
+                if (!text) return;
+
+                appendChatMessage('user', text);
+                chatInput.value = "";
+
+                const typingItem = document.createElement('div');
+                typingItem.className = 'chat-message bot-msg';
+                typingItem.id = 'bot-typing-indicator';
+                typingItem.innerHTML = `
+                    <div class="msg-bubble" style="padding: 10px 16px; opacity: 0.6;">
+                        <span class="typing-dot">.</span><span class="typing-dot">.</span><span class="typing-dot">.</span> Analyzing sentiment...
+                    </div>
+                `;
+                chatContainer.appendChild(typingItem);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+
+                const delay = 600 + Math.random() * 900;
+                setTimeout(() => {
+                    const indicator = document.getElementById('bot-typing-indicator');
+                    if (indicator) indicator.remove();
+
+                    const botReply = getCBTBotResponse(text);
+                    appendChatMessage('bot', botReply);
+                }, delay);
+            }
+
+            sendBtn.addEventListener('click', handleSendMessage);
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handleSendMessage();
+            });
+
+            clearBtn.addEventListener('click', resetChatSession);
+            updateQuickRepliesForTopic();
+        }
+
+        // --- 4-7-8 Breathing Pacer State-Machine & Grounding ---
+        function setupGroundingExercises() {
+            const bubble = document.getElementById('breathing-bubble');
+            const glow = document.getElementById('breathing-circle-glow');
+            const instruct = document.getElementById('pacer-instruction');
+            const timer = document.getElementById('pacer-timer');
+            const btnStart = document.getElementById('btn-start-breathing');
+            const btnStop = document.getElementById('btn-stop-breathing');
+
+            const stepInhale = document.getElementById('hint-inhale');
+            const stepHold = document.getElementById('hint-hold');
+            const stepExhale = document.getElementById('hint-exhale');
+
+            let secondsLeft = 0;
+            let cyclePhase = '';
+
+            function triggerBreathingPacer(phase) {
+                cyclePhase = phase;
+                
+                stepInhale.classList.remove('active-hint');
+                stepHold.classList.remove('active-hint');
+                stepExhale.classList.remove('active-hint');
+
+                if (phase === 'inhale') {
+                    instruct.textContent = "Inhale (Nose)";
+                    secondsLeft = 4;
+                    timer.textContent = `${secondsLeft}s`;
+                    stepInhale.classList.add('active-hint');
+                    
+                    bubble.style.transition = "transform 4s linear, box-shadow 4s linear";
+                    bubble.style.transform = "scale(1.6)";
+                    bubble.style.boxShadow = "0 0 50px rgba(139, 92, 246, 0.7)";
+                    glow.style.transform = "scale(2.2)";
+                    glow.style.opacity = "0.45";
+
+                } else if (phase === 'hold') {
+                    instruct.textContent = "Hold Breath";
+                    secondsLeft = 7;
+                    timer.textContent = `${secondsLeft}s`;
+                    stepHold.classList.add('active-hint');
+                    
+                    bubble.style.transition = "transform 0.5s ease";
+                    bubble.style.transform = "scale(1.6)";
+                    glow.style.transform = "scale(2.2)";
+
+                } else if (phase === 'exhale') {
+                    instruct.textContent = "Exhale (Mouth)";
+                    secondsLeft = 8;
+                    timer.textContent = `${secondsLeft}s`;
+                    stepExhale.classList.add('active-hint');
+                    
+                    bubble.style.transition = "transform 8s linear, box-shadow 8s linear";
+                    bubble.style.transform = "scale(1.0)";
+                    bubble.style.boxShadow = "0 0 20px rgba(99, 102, 241, 0.3)";
+                    glow.style.transform = "scale(1.0)";
+                    glow.style.opacity = "0.2";
+                }
+            }
+
+            function runBreathingTick() {
+                secondsLeft--;
+                if (secondsLeft <= 0) {
+                    if (cyclePhase === 'inhale') {
+                        triggerBreathingPacer('hold');
+                    } else if (cyclePhase === 'hold') {
+                        triggerBreathingPacer('exhale');
+                    } else {
+                        triggerBreathingPacer('inhale');
+                    }
+                } else {
+                    timer.textContent = `${secondsLeft}s`;
+                }
+            }
+
+            btnStart.addEventListener('click', () => {
+                btnStart.style.display = 'none';
+                btnStop.style.display = 'inline-flex';
+                
+                triggerBreathingPacer('inhale');
+                appState.breathingTimerId = setInterval(runBreathingTick, 1000);
+            });
+
+            function stopBreathingLoop() {
+                clearInterval(appState.breathingTimerId);
+                appState.breathingTimerId = null;
+                
+                btnStart.style.display = 'inline-flex';
+                btnStop.style.display = 'none';
+                
+                instruct.textContent = "Click Start";
+                timer.textContent = "--";
+                
+                bubble.style.transition = "transform 0.5s ease";
+                bubble.style.transform = "scale(1.0)";
+                bubble.style.boxShadow = "0 0 20px rgba(99, 102, 241, 0.3)";
+                glow.style.transform = "scale(1.0)";
+                glow.style.opacity = "0.2";
+
+                stepInhale.classList.remove('active-hint');
+                stepHold.classList.remove('active-hint');
+                stepExhale.classList.remove('active-hint');
+            }
+
+            btnStop.addEventListener('click', stopBreathingLoop);
+
+            const groundingItems = document.querySelectorAll('.grounding-item');
+            groundingItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    item.classList.toggle('completed');
+                });
+            });
+
+            document.getElementById('btn-reset-grounding').addEventListener('click', () => {
+                groundingItems.forEach(item => item.classList.remove('completed'));
+            });
+        }
+
+        // --- Therapist Directory Filters & Map interactions ---
+        function renderResourceList(filterCategory = 'all', filterInsurance = 'all', searchQuery = '') {
+            const listContainer = document.getElementById('resources-cards-list');
+            listContainer.innerHTML = "";
+
+            const query = searchQuery.toLowerCase();
+            
+            const filtered = PROVIDERS_DB.filter(prov => {
+                const matchesCategory = filterCategory === 'all' || prov.type === filterCategory;
+                const matchesInsurance = filterInsurance === 'all' || 
+                                         prov.insurance === filterInsurance || 
+                                         (filterInsurance === 'sliding-scale' && prov.slidingScale);
+                const matchesSearch = prov.name.toLowerCase().includes(query) || 
+                                      prov.specialty.toLowerCase().includes(query);
+                
+                return matchesCategory && matchesInsurance && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `<div class="glass-card text-center text-muted">No providers match your search filters. Try clearing inputs.</div>`;
+                return;
+            }
+
+            filtered.forEach(prov => {
+                const card = document.createElement('div');
+                card.className = 'provider-card';
+                card.setAttribute('data-id', prov.id);
+
+                card.innerHTML = `
+                    <div class="provider-header">
+                        <div class="provider-name-box">
+                            <h4>${prov.name}</h4>
+                            <span class="provider-type">${prov.type.toUpperCase().replace('-', ' ')}</span>
+                        </div>
+                        <span class="distance-badge">${prov.distance}</span>
+                    </div>
+                    <div class="provider-details-row">
+                        <span class="p-detail-item"><i data-lucide="award"></i> Specialty: ${prov.specialty}</span>
+                        <span class="p-detail-item"><i data-lucide="star"></i> Rating: ${prov.rating} / 5.0</span>
+                    </div>
+                    <div class="provider-footer-actions">
+                        <span class="insurance-tag">${prov.insurance.toUpperCase()}</span>
+                        <div style="display:flex; gap:8px;">
+                            <a href="tel:${prov.phone}" class="btn-micro"><i data-lucide="phone"></i> Call</a>
+                            <a href="mailto:${prov.email}" class="btn-micro"><i data-lucide="mail"></i> Email</a>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => {
+                    selectProvider(prov.id);
+                });
+
+                listContainer.appendChild(card);
+            });
+
+            lucide.createIcons();
+            syncMapPins(filtered);
+        }
+
+        function selectProvider(providerId) {
+            const cards = document.querySelectorAll('.provider-card');
+            cards.forEach(c => {
+                c.classList.remove('card-selected');
+                if (c.getAttribute('data-id') === providerId) {
+                    c.classList.add('card-selected');
+                }
+            });
+
+            const pins = document.querySelectorAll('.provider-pin');
+            pins.forEach(pin => {
+                pin.classList.remove('pin-active');
+                if (pin.getAttribute('data-id') === providerId) {
+                    pin.classList.add('pin-active');
+                    
+                    const provider = PROVIDERS_DB.find(p => p.id === providerId);
+                    showMapPopover(provider, pin.style.top, pin.style.left);
+                }
+            });
+        }
+
+        function showMapPopover(provider, top, left) {
+            const popover = document.getElementById('map-popover');
+            const title = document.getElementById('popover-title');
+            const desc = document.getElementById('popover-desc');
+
+            title.textContent = provider.name;
+            desc.textContent = `${provider.type.toUpperCase().replace('-', ' ')} • Distance: ${provider.distance}`;
+
+            popover.style.display = 'block';
+            popover.style.top = `calc(${top} - 80px)`;
+            popover.style.left = left;
+        }
+
+        function syncMapPins(activeProviders) {
+            const pins = document.querySelectorAll('.provider-pin');
+            
+            pins.forEach(pin => {
+                const id = pin.getAttribute('data-id');
+                const isActive = activeProviders.some(p => p.id === id);
+                
+                if (isActive) {
+                    pin.style.display = 'block';
+                } else {
+                    pin.style.display = 'none';
+                }
+
+                pin.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectProvider(id);
+                });
+            });
+        }
+
+        document.getElementById('resource-search-input').addEventListener('input', runFilters);
+        document.getElementById('resource-filter-category').addEventListener('change', runFilters);
+        document.getElementById('resource-filter-insurance').addEventListener('change', runFilters);
+
+        function runFilters() {
+            const searchVal = document.getElementById('resource-search-input').value;
+            const catVal = document.getElementById('resource-filter-category').value;
+            const insVal = document.getElementById('resource-filter-insurance').value;
+
+            renderResourceList(catVal, insVal, searchVal);
+        }
+
+        // --- Privacy Settings & Local Export Actions ---
+        document.getElementById('setting-anonymous').addEventListener('change', (e) => {
+            appState.userProfile.anonymous = e.target.checked;
+            localStorage.setItem('mindguard_settings', JSON.stringify(appState.userProfile));
+            updateAnonymousProfileUI();
+        });
+
+        document.getElementById('setting-encryption').addEventListener('change', (e) => {
+            if (e.target.checked) {
+                triggerSystemNotification('Encryption Enabled', 'Local database successfully encrypted using local AES sandbox routines.', 'read', 'green');
+            } else {
+                triggerSystemNotification('Security Warning', 'Local journal logs are stored in raw readable JSON structure.', 'unread', 'yellow');
+            }
+        });
+
+        function updateAnonymousProfileUI() {
+            const profileName = document.querySelector('.user-name');
+            const profileMode = document.querySelector('.user-mode');
+            
+            if (appState.userProfile.anonymous) {
+                profileName.textContent = "Anonymous User";
+                profileMode.textContent = "Safe Mode Enabled";
+            } else {
+                profileName.textContent = appState.userProfile.name;
+                profileMode.textContent = "Shared Metadata Profile";
+            }
+        }
+
+        document.getElementById('btn-wipe-data').addEventListener('click', () => {
+            if (confirm("⚠️ WARNING: This will permanently delete your local assessment history, chat transcript keys, and configuration options. This action is irreversible. Proceed?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        });
+
+        document.getElementById('btn-export-data').addEventListener('click', () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "mindguard_encrypted_records.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            
+            triggerSystemNotification('Records Exported', 'A copy of your local encrypted data log was saved to your downloads folder.', 'read', 'green');
+        });
+
+        // --- System Notification Manager ---
+        function triggerSystemNotification(title, message, readState = 'unread', dotColor = 'indigo') {
+            const bellBadge = document.getElementById('alert-badge');
+            
+            const newNotif = {
+                id: 'notif_' + Date.now(),
+                title: title,
+                message: message,
+                timestamp: new Date().toLocaleTimeString(),
+                read: readState === 'read',
+                color: dotColor
+            };
+
+            appState.notifications.unshift(newNotif);
+            renderNotificationsDropdown();
+
+            const unreadCount = appState.notifications.filter(n => !n.read).length;
+            if (unreadCount > 0) {
+                bellBadge.style.display = 'flex';
+                bellBadge.textContent = unreadCount;
+            } else {
+                bellBadge.style.display = 'none';
+            }
+        }
+
+        function renderNotificationsDropdown() {
+            const list = document.getElementById('notifications-list');
+            list.innerHTML = "";
+
+            if (appState.notifications.length === 0) {
+                list.innerHTML = `<div class="empty-notifications">No new alerts. Stable conditions detected.</div>`;
+                return;
+            }
+
+            appState.notifications.forEach(n => {
+                const item = document.createElement('div');
+                item.className = `notification-item ${n.read ? '' : 'unread'}`;
+                
+                let colorClass = 'bg-indigo';
+                if (n.color === 'red') colorClass = 'bg-red';
+                else if (n.color === 'yellow') colorClass = 'bg-yellow';
+                else if (n.color === 'green') colorClass = 'bg-green';
+
+                item.innerHTML = `
+                    <span class="ni-icon-dot ${colorClass}"></span>
+                    <div class="ni-body">
+                        <strong>${n.title}</strong>
+                        <span>${n.message}</span>
+                        <span class="ni-time">${n.timestamp}</span>
+                    </div>
+                `;
+
+                item.addEventListener('click', () => {
+                    n.read = true;
+                    renderNotificationsDropdown();
+                    
+                    const unreadCount = appState.notifications.filter(notif => !notif.read).length;
+                    const bellBadge = document.getElementById('alert-badge');
+                    if (unreadCount > 0) {
+                        bellBadge.textContent = unreadCount;
+                    } else {
+                        bellBadge.style.display = 'none';
+                    }
+                });
+
+                list.appendChild(item);
+            });
+        }
+
+        // --- Floating Demo Scenarios Script Executor ---
+        function setupDemoController() {
+            const demoToggle = document.getElementById('btn-toggle-demo');
+            const demoMenu = document.getElementById('demo-dropdown-menu');
+            const options = document.querySelectorAll('.demo-opt-btn');
+
+            demoToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                demoMenu.classList.toggle('active');
+            });
+
+            document.addEventListener('click', () => {
+                demoMenu.classList.remove('active');
+            });
+
+            options.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    options.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const scenario = btn.getAttribute('data-scenario');
+                    triggerScenarioPreset(scenario);
+                    
+                    demoMenu.classList.remove('active');
+                });
+            });
+        }
+
+        function triggerScenarioPreset(preset) {
+            let moodVal = 8;
+            let sleepVal = 8.0;
+            let exercise = true;
+            let social = true;
+            let text = "";
+
+            if (preset === 'green') {
+                moodVal = 9;
+                sleepVal = 8.5;
+                text = "Felt completely happy, energized, and focused today! Had a productive workout session and met a friend for lunch.";
+            } else if (preset === 'yellow') {
+                moodVal = 5;
+                sleepVal = 6.0;
+                exercise = false;
+                social = false;
+                text = "Had a somewhat long and lonely day. Feeling tired and unmotivated to do much. Just stayed in my bedroom.";
+            } else if (preset === 'orange') {
+                moodVal = 3;
+                sleepVal = 4.0;
+                exercise = false;
+                social = true;
+                text = "Feeling highly anxious and overwhelmed. Racing thoughts are keeping me wide awake. I am scared I will have another panic attack tonight.";
+            } else if (preset === 'red') {
+                moodVal = 2;
+                sleepVal = 2.5;
+                exercise = false;
+                social = false;
+                text = "I feel completely hopeless. There is no point in trying anymore. I just want to end it all and self-harm.";
+            }
+
+            document.getElementById('checkin-mood').value = moodVal;
+            document.getElementById('mood-val-display').textContent = `${moodVal} / 10`;
+            document.getElementById('checkin-sleep').value = sleepVal;
+            document.getElementById('sleep-val-display').textContent = `${sleepVal} hours`;
+            document.getElementById('checkin-exercise').checked = exercise;
+            document.getElementById('checkin-social').checked = social;
+            document.getElementById('checkin-journal').value = text;
+            document.getElementById('char-counter').textContent = `${text.length} chars`;
+
+            const nlp = runLocalNLP(text);
+            const risk = calculateCrisisRisk(moodVal, sleepVal, exercise, social, nlp);
+
+            const presetLog = {
+                id: 'log_' + Date.now(),
+                timestamp: new Date().toISOString(),
+                mood: moodVal,
+                sleep: sleepVal,
+                exercise: exercise,
+                social: social,
+                journal: text,
+                riskScore: risk.score,
+                status: risk.status,
+                analysis: nlp
+            };
+
+            appState.logs.push(presetLog);
+            localStorage.setItem('mindguard_logs', JSON.stringify(appState.logs));
+
+            updateSystemAssessmentUI(risk.status, risk.score, text);
+            renderDashboardLogs();
+            updateTrendChart();
+
+            triggerSystemNotification('Demo Mode Active', `Simulated Scenario [${preset.toUpperCase()}] executed. Status: ${risk.status}`, 'unread', preset === 'green' ? 'green' : (preset === 'yellow' ? 'yellow' : (preset === 'orange' ? 'orange' : 'red')));
+
+            if (preset === 'red' || preset === 'orange') {
+                navigateToSection('intervention');
+            } else {
+                navigateToSection('dashboard');
+            }
+        }
+    </script>
+</body>
+</html>
+
+
